@@ -104,7 +104,7 @@ sources:
       files, zero warnings under `lake build --wfail`, zero native_decide, zero
       custom axioms, and strictly standard axioms [propext, Classical.choice,
       Quot.sound].
-  - title: "Fractional triangle decompositions in graphs of minimum degree 3n/4"
+  - title: "A Proof of Nash-Williams' Conjecture"
     authors:
       - Michelle Delcourt
       - Luke Postle
@@ -113,16 +113,16 @@ sources:
     location: "Preprint, arXiv:2606.11178 (2026)"
     relationship: background
     note: "Proves delta*_{K_3} <= 3/4, passed explicitly as the hypothesis `UnweightedThreshold 3 (1/4)` to the eleven conditional theorems in this package (independently formalized in Lean by Traverso Gianini, Zenodo 23428173 / 23502224)."
-  - title: "The existence of designs via iterative absorption"
+  - title: "On the decomposition threshold of a given graph"
     authors:
       - Stefan Glock
-      - Daniela Kuhn
+      - Daniela Kühn
       - Allan Lo
       - Richard Montgomery
       - Deryk Osthus
     id: "arXiv:1603.04724"
     type: paper
-    location: "Mem. Amer. Math. Soc. / arXiv:1603.04724"
+    location: "J. Combin. Theory Ser. B 139 (2019), 47-127 / arXiv:1603.04724"
     relationship: background
     note: "Shows integral K_r-decomposition thresholds reduce to max(delta*_{K_r}, 1 - 1/(r+1)) for sufficiently large K_r-divisible graphs (cited on paper for integral corollaries)."
   - title: "Fractional clique decompositions of dense graphs"
@@ -133,15 +133,15 @@ sources:
     location: "Random Structures Algorithms / arXiv:1711.03382"
     relationship: background
     note: "Prior linear-in-1/r fractional K_r-decomposition threshold 1 - 1/(100 r) and iterative vertex-reweighting framework."
-  - title: "New bounds on fractional clique decompositions"
+  - title: "Beyond Nash-Williams: Counterexamples to Clique Decomposition Thresholds for All Cliques Larger than Triangles"
     authors:
       - Michelle Delcourt
-      - Thomas Henderson
+      - Cicely Henderson
+      - Thomas Lesgourgues
       - Luke Postle
-      - Raphael Yuster
     id: "arXiv:2508.20819"
     type: paper
-    location: "Preprint, arXiv:2508.20819 (2025)"
+    location: "Preprint, arXiv:2508.20819 (2025; revised March 2026)"
     relationship: background
     note: "Prior lower-bound benchmark for delta*_{K_r}, including 21/25 = 0.84 at K_5 strictly improved here to (14 - 4*sqrt(6))/5 ~ 0.840408."
 
