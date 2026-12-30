@@ -1,0 +1,829 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=0.98in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{placeins}
+\usepackage[hidelinks,hypertexnames=false]{hyperref}
+
+\newtheorem{maintheorem}{Theorem}
+\renewcommand{\themaintheorem}{\Alph{maintheorem}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\dbar}{\overline{\deg}}
+\newcommand{\one}{\mathbf{1}}
+
+\title{\Large\bfseries Minimum Degree Bounds for Fractional Clique Decompositions}
+
+\author{James Kurz\thanks{Independent Researcher. Email: \texttt{james.kurz@gmail.com}. ORCID: \href{https://orcid.org/0009-0005-1784-7675}{0009-0005-1784-7675}. Reproducibility artifacts: \texttt{verify\_all.sh}, pure-stdlib verifier \nolinkurl{verify/verify_clique_decomp.py}, solver-free certificates \nolinkurl{certs/}, and end-to-end Lean~4.37.0 library \nolinkurl{lean/}.}}
+
+\date{December 2026}
+
+\renewcommand{\topfraction}{0.92}
+\renewcommand{\bottomfraction}{0.85}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.75}
+\allowdisplaybreaks
+\emergencystretch=2.0em
+\raggedbottom
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Let $\delta_{K_r}^*$ be the minimum-degree threshold guaranteeing that every finite simple graph $G$ with $\delta(G) \ge \delta_{K_r}^* |V(G)|$ admits a fractional $K_r$-decomposition. Using a coupled vertex-and-edge reweighting method based on a reciprocal Motzkin--Straus excess bound, a linear-system pair correction, and a joint row-and-vertex charge balance across link subproblems, we improve the upper bounds on $\delta_{K_r}^*$ for every $r \ge 4$.
+
+Unconditionally (using a self-contained $34$-leaf bivariate Bernstein proof of $\delta_{K_3}^* \le 0.785$), we prove $\delta_{K_4}^* \le 0.873960$, $\delta_{K_5}^* \le 0.907331$, $\delta_{K_r}^* \le 1 - 0.428/r$ for every $r \ge 4$, $\delta_{K_r}^* \le 1 - 0.46/(r+600)$ for every $r \ge 5000$, and $\liminf_{r \to \infty} r(1 - \delta_{K_r}^*) \ge c_0 = (\sqrt{352} - 16)/6 \approx 0.460277$. Assuming Delcourt and Postle's fractional triangle theorem $\delta_{K_3}^* \le 3/4$ (\texttt{arXiv:2606.11178}), the same method yields $\delta_{K_4}^* \le 0.863500$, $\delta_{K_5}^* \le 0.901917$, and $\delta_{K_r}^* \le 1 - 0.436/r$ for every $r \ge 4$; under the same triangle hypothesis, a dedicated linear system shows that $\delta(G)^2 \ge 0.8599\,n\,\dbar(G)$ (and in particular regularity at degree at least $0.8599\,n$) suffices for a fractional $K_4$-decomposition. By Glock--K\"uhn--Lo--Montgomery--Osthus (\texttt{arXiv:1603.04724}), the unrestricted upper bounds transfer to the asymptotic integral thresholds $\delta_{K_r}$ for every $r \ge 4$.
+
+On the lower-bound side, two-class vertex-occupancy duals give $\delta_{K_r}^* \ge 1 - d_r$ for all $r \ge 4$, recovering $6 - 3\sqrt{3}$ at $r = 4$ and raising the $K_5$ lower bound from $0.84$ to $(14 - 4\sqrt{6})/5 \approx 0.840408$ via an explicit $20{,}000$-vertex witness. Appendices~\ref{app:42rows}--\ref{app:dual} contain the $42$-row parameter table, sharp $6 - 3\sqrt{3}$ join thresholds, and Farkas and $5$-vertex flag-SDP dual obstructions. Every fractional theorem in the paper and its appendices is formalized over Mathlib's \texttt{SimpleGraph} in Lean~4.37.0 (zero \texttt{sorry}, zero \texttt{native\_decide}, strictly standard axioms, with $\delta_{K_3}^* \le 3/4$ passed as an explicit hypothesis where used).
+\end{abstract}
+
+\section{Introduction and Main Results}\label{sec:intro}
+
+A finite simple graph $G = (V, E)$ admits a \emph{fractional $K_r$-decomposition} if there exist nonnegative real weights $w(Q) \ge 0$ on the $r$-cliques $Q$ of $G$ such that every edge $uv \in E(G)$ satisfies $\sum_{Q \ni u, v} w(Q) = 1$. Let $\delta_{K_r}^*$ denote the infimum of real numbers $\delta \in [0, 1]$ such that every finite simple graph $G$ with minimum degree $\delta(G) \ge \delta |V(G)|$ admits a fractional $K_r$-decomposition. Determining $\delta_{K_r}^*$ is the analytic core of the generalized Nash--Williams conjecture: by the iterative absorption theorem of Glock, K\"uhn, Lo, Montgomery, and Osthus~\cite{GKLMO2016} (Corollary~1.2), for every fixed $r \ge 3$ the asymptotic minimum-degree threshold $\delta_{K_r}$ for \emph{integral} $K_r$-decompositions of sufficiently large $K_r$-divisible graphs satisfies
+\begin{equation}\label{eq:gklmo}
+\delta_{K_r} \;=\; \max\!\left\{\delta_{K_r}^*,\; 1 - \frac{1}{r+1}\right\} \;=\; \delta_{K_r}^*.
+\end{equation}
+
+For $r = 3$, Nash--Williams conjectured $\delta_{K_3}^* = 3/4$; Delcourt and Postle~\cite{DelcourtPostle2026} resolved the fractional problem by proving $\delta_{K_3}^* \le 3/4$ for all finite graphs (with independent Lean~4 formalizations by Traverso Gianini~\cite{TraversoGianini2026a,TraversoGianini2026b}). For $r \ge 4$, however, a large gap persisted between upper and lower bounds on unrestricted hosts. On the upper side, Zhang and Ge~\cite{ZhangGe2025} proved $\delta_{K_4}^* \le 31/33 \approx 0.93939$, while Montgomery~\cite{Montgomery2017} (Theorem~1.3) established the linear-in-$1/r$ upper bound $\delta_{K_r}^* \le 1 - \frac{1}{100r}$ for all $r \ge 4$. Related recent work treats multipartite hosts~\cite{FengLiuYu2026,LongbrakeSimkinYepremyanZheng2026}, random thinning above the deterministic threshold~\cite{Tran2026}, and fractional clique packings in clique-free graphs above the Tur\'an density~\cite{HeMa2026}, leaving unrestricted minimum-degree decompositions at Montgomery's and Zhang--Ge's benchmarks. On the lower side, Delcourt, Henderson, Postle, and Yuster~(DHLP)~\cite{DHLP2025} proved $\delta_{K_4}^* \ge 6 - 3\sqrt{3} \approx 0.803848$, $\delta_{K_5}^* \ge 21/25 = 0.84$, and $\limsup_{r \to \infty} r(1 - \delta_{K_r}^*) \le 2\sqrt{2} - 2 \approx 0.828427$.
+
+\subsection{Statement of Main Theorems}
+
+Throughout, we write $d_* = 3\sqrt{3} - 5 \approx 0.19615242$ and $\theta = 1 - d_* = 6 - 3\sqrt{3} \approx 0.80384758$, noting that $d_*^2 + 10 d_* - 2 = 0$. To make every dependency boundary explicit, we separate \emph{self-contained} results (relying on no external preprint) from \emph{conditional} results (taking Delcourt and Postle's $\delta_{K_3}^* \le 3/4$~\cite{DelcourtPostle2026} as an explicit hypothesis). Every fractional theorem below holds for \emph{every finite simple graph} at the stated minimum degree, including equality, with no large-$n$ assumption.
+
+\begin{maintheorem}[Upper Bounds Conditional on Delcourt--Postle~\cite{DelcourtPostle2026}]\label{thm:conditional}
+Assume $\delta_{K_3}^* \le 3/4$ (Theorem~1.4 of Delcourt--Postle~\cite{DelcourtPostle2026}). Then for every finite simple graph $G$ on $n = |V(G)|$ vertices:
+\begin{enumerate}[label=(\arabic*),nosep]
+\item \emph{Unrestricted $K_4$ and $K_5$ bounds:} $\delta(G) \ge 0.863500\,n$ implies $G$ has a fractional $K_4$-decomposition, and $\delta(G) \ge 0.901917\,n$ implies $G$ has a fractional $K_5$-decomposition.
+\item \emph{Uniform $K_r$ bound:} for every integer $r \ge 4$, $\delta(G) \ge \bigl(1 - \frac{0.436}{r}\bigr)n$ implies $G$ has a fractional $K_r$-decomposition.
+\item \emph{Regular and degree-squared $K_4$ bound:} if $\delta(G) > 0$ and $\delta(G)^2 \ge 0.8599\,n\,\dbar(G)$ (in particular, if $G$ is $k$-regular with $k \ge 0.8599\,n$), then $G$ has a fractional $K_4$-decomposition.
+\end{enumerate}
+\end{maintheorem}
+
+Replacing the Delcourt--Postle $r = 3$ base by a compact self-contained $34$-leaf bivariate Bernstein proof of $\delta_{K_3}^* \le 0.785$ (related discharging rules appear in~\cite{TriComplex2026,TriPartite2026}) yields unconditional bounds independent of any external preprint, including the asymptotic leading deficit constant $c_0$.
+
+\begin{maintheorem}[Self-Contained Upper Bounds for All $r \ge 3$]\label{thm:self-contained}
+Unconditionally, for every finite simple graph $G$ on $n = |V(G)|$ vertices:
+\begin{enumerate}[label=(\arabic*),nosep]
+\item \emph{Self-contained triangle base:} $\delta(G) \ge \frac{157}{200} n = 0.785\,n$ implies $G$ has a fractional $K_3$-decomposition.
+\item \emph{Self-contained $K_4$ and $K_5$ bounds:} $\delta(G) \ge 0.873960\,n$ implies $G$ has a fractional $K_4$-decomposition, and $\delta(G) \ge 0.907331\,n$ implies $G$ has a fractional $K_5$-decomposition.
+\item \emph{Uniform $K_r$ bound:} for every integer $r \ge 4$, $\delta(G) \ge \bigl(1 - \frac{0.428}{r}\bigr)n$ implies $G$ has a fractional $K_r$-decomposition.
+\item \emph{Shifted large-$r$ bound:} for every integer $r \ge 5000$, $\delta(G) \ge \bigl(1 - \frac{0.46}{r + 600}\bigr)n$ implies $G$ has a fractional $K_r$-decomposition.
+\item \emph{Asymptotic leading constant:} let $c_0 = \frac{\sqrt{352} - 16}{6} \approx 0.460277$ be the unique positive root of $2c_0 + \frac{3}{8} c_0^2 = 1$. For every $0 < c < c_0$, there exist $r_0 \ge 4$ and $L \in \N$ such that for all $r \ge r_0$, $\delta(G) \ge \bigl(1 - \frac{c}{r + L}\bigr)n$ implies $G$ has a fractional $K_r$-decomposition. In particular,
+\[
+\liminf_{r \to \infty} r(1 - \delta_{K_r}^*) \;\ge\; c_0 \;=\; \frac{\sqrt{352} - 16}{6} \;\approx\; 0.460277.
+\]
+\end{enumerate}
+\end{maintheorem}
+
+\begin{corollary}[Integral $K_r$-Decompositions via GKLMO~\cite{GKLMO2016}]\label{cor:integral}
+By \eqref{eq:gklmo} (Corollary~1.2 of~\cite{GKLMO2016}), for every fixed integer $r \ge 4$ and every $\varepsilon > 0$, every sufficiently large $K_r$-divisible graph $G$ on $n$ vertices admits an integral $K_r$-decomposition whenever:
+\begin{itemize}[nosep]
+\item $\delta(G) \ge (0.873960 + \varepsilon)n$ ($r = 4$), $\delta(G) \ge (0.907331 + \varepsilon)n$ ($r = 5$), or $\delta(G) \ge \bigl(1 - \frac{0.428}{r} + \varepsilon\bigr)n$ for all $r \ge 4$ (unconditionally, via Theorem~\ref{thm:self-contained});
+\item $\delta(G) \ge (0.863500 + \varepsilon)n$ ($r = 4$), $\delta(G) \ge (0.901917 + \varepsilon)n$ ($r = 5$), or $\delta(G) \ge \bigl(1 - \frac{0.436}{r} + \varepsilon\bigr)n$ for all $r \ge 4$ (using~\cite{DelcourtPostle2026}, via Theorem~\ref{thm:conditional}(1)--(2)).
+\end{itemize}
+\emph{Scope boundary for regular hosts:} Theorem~\ref{thm:conditional}(3) yields \emph{no} integral regular-host corollary via~\cite{GKLMO2016}, because GKLMO's iterative absorption reduces integral decompositions to the unrestricted fractional threshold rather than to a regular-host fractional threshold.
+\end{corollary}
+
+Next, we optimize two-class vertex-occupancy lower bounds for all $r \ge 4$.
+
+\begin{maintheorem}[Two-Class Occupancy Lower Bounds, Self-Contained]\label{thm:lower}
+For each integer $r \ge 4$, let $d_r \in (0, 1/r)$ be the unique root of
+\begin{equation}\label{eq:Fr}
+F_r(d) \;=\; r(2 + (r-3)d)^2 - 8(r-1)(1-d) \;=\; 0.
+\end{equation}
+Then $\delta_{K_r}^* \ge 1 - d_r$, realized by regular complete joins of two regular circulant graphs. For $r = 4$, $1 - d_4 = \theta = 6 - 3\sqrt{3} \approx 0.803848$ recovers the DHLP $K_4$ lower bound~\cite{DHLP2025}. For $r = 5$,
+\[
+\delta_{K_5}^* \;\ge\; 1 - d_5 \;=\; \frac{14 - 4\sqrt{6}}{5} \;\approx\; 0.840408 \;>\; \frac{21}{25} = 0.84,
+\]
+realized explicitly by a $20{,}000$-vertex $16{,}808$-regular obstruction ($\delta/n = 0.8404$). Asymptotically, $\lim_{r\to\infty} r d_r = 2\sqrt{2} - 2 \approx 0.828427$, matching~\cite{DHLP2025}.
+\end{maintheorem}
+
+Combining Theorems~\ref{thm:self-contained}(5) and~\ref{thm:lower} confines the asymptotic leading deficit constant of the generalized fractional Nash--Williams problem to
+\begin{equation}\label{eq:leading-interval}
+0.460277 \approx c_0 = \frac{\sqrt{352} - 16}{6} \le \liminf_{r \to \infty} r(1 - \delta_{K_r}^*) \le \limsup_{r \to \infty} r(1 - \delta_{K_r}^*) \le 2\sqrt{2} - 2 \approx 0.828427.
+\end{equation}
+Table~\ref{tab:summary} records the resulting bounds for small clique sizes $r = 4, \dots, 12$.
+
+\begin{table}[htbp]
+\centering
+\caption{Lower bounds (Theorem~\ref{thm:lower}) and sufficient minimum-degree fractions for fractional $K_r$-decompositions ($r = 4, \dots, 12$), with Delcourt--Postle base $1/4$ (Theorem~\ref{thm:conditional}) and self-contained base $43/200$ (Theorem~\ref{thm:self-contained}).}
+\label{tab:summary}
+\small
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+$r$ & Lower bound $1 - d_r$ & Sufficient (base $1/4$) & Self-contained (base $43/200$) \\
+\midrule
+4  & $0.803847577$ & $0.863500$ & $0.873960$ \\
+5  & $0.840408206$ & $0.901917$ & $0.907331$ \\
+6  & $0.865823089$ & $0.922290$ & $0.925687$ \\
+7  & $0.884360712$ & $0.935191$ & $0.937551$ \\
+8  & $0.898439403$ & $0.944187$ & $0.945933$ \\
+9  & $0.909481223$ & $0.950867$ & $0.952216$ \\
+10 & $0.918367347$ & $0.956046$ & $0.957123$ \\
+11 & $0.925670231$ & $0.960191$ & $0.961073$ \\
+12 & $0.931777023$ & $0.963589$ & $0.964328$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+While the unrestricted value of $\delta_{K_4}^*$ remains open inside $[\theta,\, 0.863500] \approx [0.803848,\, 0.863500]$, Appendices~\ref{app:joins} and~\ref{app:dual} establish two complementary sets of structural results near $\theta = 6 - 3\sqrt{3}$ (all formalized end-to-end in Lean~4.37.0): Theorem~\ref{thm:joins} proves that $\theta$ is the exact $K_4$ threshold on both arbitrary regular joins (each piece of internal degree at most half its order) and irregular three-part triangle-free joins, and Theorem~\ref{thm:dual-obstructions} rules out constant-negative cut separators on complete joins (conditional on $\delta_{K_3}^* \le 3/4$) as well as all two-price and bounded-ratio ($(A/a)(B/b) \le 1.02$) Farkas separators at $\delta(G) \ge 0.8038\,n$ via solver-free $5$-vertex integer flag-SDP certificates.
+
+\subsection{Method Overview and Organization}
+
+Previous iterative vertex-reweighting arguments (such as Montgomery~\cite{Montgomery2017}) control link feasibility via worst-case global ratios across each link. Section~\ref{sec:joint} develops a two-level simultaneous vertex-and-edge reweighting method:
+\begin{itemize}[nosep]
+\item First, an explicit polytope step certificate (Section~\ref{sec:baseline-step}) solves a coupled operator $(m, f) \mapsto (m^+, f^+)$ via repaired row convexity and deterministic Sperner fixed points, giving clean infinite-tail induction for all $r \ge 25$, the shifted tail $1 - 0.46/(r+600)$, and the asymptotic constant $c_0 = (\sqrt{352}-16)/6$.
+\item Second, a sharpened \emph{coupled linear-system scheme} (Section~\ref{sec:coupled-scheme}) replaces the explicit $f$-coordinate by the unique Neumann-series solution $f(m, y)$ of a coupled linear system, strengthens Motzkin--Straus peeling to the reciprocal excess bound $\sum_{i \in U} \frac{\mu_i}{d - u_i} \le r - 1$, and couples the worst-row correction bound with an exact global vertex-mass identity via a free multiplier $\lambda \in (0, r/5]$ and linear-drift parameter $\kappa > 0$. This tightens every finite rank $4 \le r \le 24$ simultaneously ($K_4: 0.871726 \to 0.863500$, $K_5: 0.907331 \to 0.901917$, uniform $1 - 0.436/r$ with Delcourt--Postle and $1 - 0.428/r$ self-contained).
+\end{itemize}
+
+Section~\ref{sec:weighted} presents the weighted formulation, finite Farkas duality, exact blowup transfer, and the self-contained $P_3(43/200)$ triangle base. Section~\ref{sec:joint} proves both simultaneous reweighting methods and completes Theorems~\ref{thm:conditional}(1)--(2) and~\ref{thm:self-contained}. Section~\ref{sec:regular} establishes the regular and degree-squared $K_4$ bound at $0.8599$ (Theorem~\ref{thm:conditional}(3)). Section~\ref{sec:lower} proves Theorem~\ref{thm:lower}. Section~\ref{sec:verification} details the $8$-gate pure-stdlib Python verifier, the end-to-end Lean~4.37.0 formalization, and provenance disclosures. Dense certificates and complementary threshold/obstruction results are placed in the appendices: Appendix~\ref{app:42rows} records the $42$-row coupled parameter table, Appendix~\ref{app:joins} proves the sharp $6 - 3\sqrt{3}$ join thresholds (Theorem~\ref{thm:joins}) and polarization DAG table, and Appendix~\ref{app:dual} proves the Farkas dual obstructions and $5$-vertex integer flag-SDP certificates (Theorem~\ref{thm:dual-obstructions}).
+
+\section{Weighted Formulation, Blowup Transfer, and Triangle Base}\label{sec:weighted}
+
+\subsection{Weighted Fractional Clique Decompositions and Duality}
+
+Let $V$ be a finite set, let $\mu : V \to \R_{>0}$ satisfy $\sum_{i \in V} \mu_i = 1$, and let $W : V \times V \to [0, 1]$ be symmetric with $W_{ii} = 0$. Write $\int f_i = \sum_{i \in V} \mu_i f_i$, indicating the summation index when helpful. A \emph{weighted fractional $K_r$-decomposition} of $(V, \mu, W)$ is a nonnegative assignment $w(Q) \ge 0$ to subsets $Q \subseteq V$ of size $r$ supported on \emph{support cliques} (meaning $W_{ij} > 0$ for all distinct $i, j \in Q$) such that every unordered pair $\{i, j\}$ satisfies
+\[
+\sum_{Q \ni i, j} w(Q) \;=\; \mu_i \mu_j W_{ij}.
+\]
+We write $P_r(d)$ for the statement that every finite weighted graph $(V, \mu, W)$ satisfying the row-deficit bound $\int_j (1 - W_{ij}) \le d$ for all $i \in V$ admits a weighted fractional $K_r$-decomposition. Uniform masses $\mu_i = 1/n$ with $W_{ij} = \one_{ij \in E(G)}$ recover the unweighted fractional $K_r$-decomposition problem of $G$ after multiplying weights by $n^2$.
+
+\begin{lemma}[Finite Farkas Alternative]\label{lem:farkas}
+A weighted graph $(V, \mu, W)$ admits no weighted fractional $K_r$-decomposition if and only if there exists a symmetric edge-pricing function $p : V \times V \to \R$ ($p_{ii} = 0$) such that:
+\begin{enumerate}[label=(\roman*),nosep]
+\item $\sum_{\{i, j\} \subseteq Q} p_{ij} \ge 0$ for every support $r$-clique $Q$ of $W$, and
+\item $\sum_{i < j} \mu_i \mu_j W_{ij} p_{ij} < 0$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+The nonnegative cone generated by the incidence vectors of support $r$-cliques in the finite-dimensional space of unordered pairs is closed and convex. By finite-dimensional hyperplane separation (or Fourier--Motzkin elimination), the demand vector $b_{ij} = \mu_i \mu_j W_{ij}$ lies outside this cone if and only if a separating linear functional $p$ satisfies $p^\top \chi_Q \ge 0$ on all support $r$-cliques $Q$ and $p^\top b < 0$.
+\end{proof}
+
+\subsection{Exact Unweighted-to-Weighted Transfer}
+
+\begin{proposition}[Blowup Transfer]\label{prop:blowup}
+Let $r \ge 3$ and $b \in (0, 1)$. If every finite simple graph $G$ with $\delta(G) \ge (1 - b)|V(G)|$ admits a fractional $K_r$-decomposition, then $P_r(b)$ holds for every real finite weighted graph $(V, \mu, W)$.
+\end{proposition}
+
+\begin{proof}
+\emph{Step 1: Rational data.} Suppose all $\mu_i$ and $W_{ij}$ are rational, with $\int_j (1 - W_{ij}) \le b$ for every $i$. Choose $L \in \N_{>0}$ so every $L\mu_i$ is an integer divisible by the denominator of every $W_{ij}$. Form an unweighted simple graph $H$ by replacing each $i \in V$ with an independent class $C_i$ of size $L\mu_i$; for each pair $i \neq j$ with $W_{ij} = a/q$, partition $C_i$ and $C_j$ into $q$ equal subparts indexed by $\Z/q\Z$ and join subpart $\alpha$ of $C_i$ completely to subpart $\beta$ of $C_j$ whenever $(\beta - \alpha) \bmod q < a$ (fixing a canonical orientation of $\{i, j\}$ for symmetry). Every vertex in $C_i$ has degree $L \sum_j \mu_j W_{ij} \ge (1 - b) L = (1 - b)|V(H)|$, so $H$ admits a fractional $K_r$-decomposition $w_H$. Because each $C_i$ is independent, every $r$-clique of $H$ projects bijectively onto a support $r$-clique of $W$; summing $w_H$ over lifts and dividing by $L^2$ decomposes $(V, \mu, W)$.
+
+\emph{Step 2: Real data with strict slack.} If $\int_j (1 - W_{ij}) < b$ for all $i$ and $p$ is a Farkas separator, perturb $(\mu, W)$ to rational $(\tilde{\mu}, \tilde{W})$ keeping zeros fixed and positive entries positive, preserving both $\int_j (1 - \tilde{W}_{ij}) \le b$ and $\sum_{i < j} \tilde{\mu}_i \tilde{\mu}_j \tilde{W}_{ij} p_{ij} < 0$, contradicting Step~1.
+
+\emph{Step 3: Real data at equality.} If $\int_j (1 - W_{ij}) \le b$ and $p$ satisfies $\sum_{i < j} \mu_i \mu_j W_{ij} p_{ij} = -c < 0$, fix $K > \max\{0, \max_{i,j}(-p_{ij})\binom{r}{2}\}$ and adjoin a new vertex $*$ of mass $\eta \in (0, b)$ fully joined to $V$ ($W_{*, i} = 1$), rescaling old masses by $1 - \eta$ and setting $p_{*, i} = K$. Old row deficits drop to at most $(1 - \eta)b < b$, the new deficit is $\eta < b$, every new support $r$-clique contains $r - 1 \ge 2$ edges incident to $*$ and thus has nonnegative price sum, and for small $\eta > 0$ the total pairing $(1-\eta)^2(-c) + \eta(1-\eta)K$ remains strictly negative, contradicting Step~2.
+\end{proof}
+
+Applying Proposition~\ref{prop:blowup} to Delcourt--Postle~\cite{DelcourtPostle2026} (Theorem~1.4) immediately yields $P_3(1/4)$.
+
+\subsection{Self-Contained Triangle Base \texorpdfstring{$P_3(43/200)$}{P3(43/200)}}\label{sec:triangle-base}
+
+\begin{theorem}[Self-Contained Triangle Base]\label{thm:tri-base}
+Every finite simple graph $G$ on $n$ vertices with $\delta(G) \ge (1 - 43/200)n = 0.785\,n$ admits a fractional $K_3$-decomposition. Consequently, $P_3(43/200)$ holds unconditionally.
+\end{theorem}
+
+\begin{proof}
+Set $b = 43/200$ and suppose for contradiction that $G$ has a Farkas witness $p$ with $E_- = \{uv : p(uv) < 0\}$ and $E_+ = \{uv : p(uv) \ge 0\}$. Then $G_- = (V, E_-)$ is triangle-free; write $d_u^- = \deg_{G_-}(u)$. Assign nonnegative multipliers $\alpha(T)$ to triangles $T = uvw$:
+\begin{itemize}[nosep]
+\item $\alpha(T) = \frac{1}{2d_u^-} + \frac{1}{2d_v^-}$ if $uw, vw \in E_-$ and $uv \in E_+$;
+\item $\alpha(T) = \frac{1}{2\max(d_u^-, d_v^-)}$ if $uv \in E_-$ and $uw, vw \in E_+$;
+\item $\alpha(T) = 0$ otherwise.
+\end{itemize}
+It suffices to prove $C(e) := \sum_{T \ni e} \alpha(T) \le 1$ for $e \in E_+$ and $C(e) \ge 1$ for $e \in E_-$. For $uv \in E_+$, each negative neighbor $w$ of $u$ contributes at most $\frac{1}{2d_u^-}$ to $C(uv)$ (from at most one type) and each negative neighbor of $v$ at most $\frac{1}{2d_v^-}$, giving $C(uv) \le 1$.
+
+For $uv \in E_-$ with $d_u^- \ge d_v^- \ge 1$, put $x = d_u^-/n$, $y = d_v^-/n$ ($0 < y \le x$, $x + y \le 1$, $y \le 1/2$). By triangle-freeness, every $w \in N_{G_-}(u)$ has $d_w^- \le (1 - x)n$ and every $w \in N_{G_-}(v)$ has $d_w^- \le (1 - y)n$. Partitioning $W = N_G(u) \cap N_G(v)$ (of size at least $(1 - 2b)n$) into $W_u = W \cap N_{G_-}(u)$, $W_v = W \cap N_{G_-}(v)$, and $W_0 = W \setminus (W_u \cup W_v)$ with $|W_u| \ge (x - b)_+ n$ and $|W_v| \ge (y - b)_+ n$ yields
+\[
+2 C(uv) \;\ge\; \frac{1 - 2b}{x} + (x - b)_+ \!\left(\frac{1}{y} - \frac{1}{x} + \frac{1}{1 - x}\right) + \frac{(y - b)_+}{1 - y}.
+\]
+If $x < b$ then $\frac{1 - 2b}{x} > \frac{114}{43} > 2$. Otherwise $x \ge b$; clipping $y$ up to $\max(y, b) \in [b, 1/2]$ only decreases the right-hand side. If $x \ge 1 - b$ then $y = b$ and the right-hand side exceeds $2$. On $[b, 1 - b] \times [b, 1/2]$, clearing the positive denominator $200 x y (1 - x)(1 - y)$ reduces $2 C(uv) \ge 2$ to nonnegativity of
+\[
+P(x, y) \;=\; 200x^3y - 200x^3 - 1000x^2y^2 + 600x^2y + 243x^2 + 1000xy^2 - 800xy - 43x - 157y^2 + 157y.
+\]
+Recursively quartering $[b, 1-b] \times [b, 1/2]$ produces a $34$-leaf tensor-product bidegree-$(3, 2)$ Bernstein quadtree of maximum depth $5$ whose minimum exact rational coefficient is $\frac{42{,}788{,}537}{131{,}072{,}000{,}000} > 0$, verified both in Python and in the Lean~4 kernel. Hence $C(uv) \ge 1$, giving a contradiction. Proposition~\ref{prop:blowup} yields $P_3(43/200)$.
+\end{proof}
+
+\section{Simultaneous Vertex-and-Edge Reweighting Methods}\label{sec:joint}
+
+Fix an integer clique size $r \ge 4$ and set $q = r - 2 \ge 2$. Suppose $P_{r-1}(\beta)$ holds, and let $(V, \mu, W)$ be a finite weighted graph with row deficits $a_i^{(0)} = \int_j M_{ij} \le d$ for all $i \in V$, where $M_{ij} = 1 - W_{ij}$.
+
+\subsection{Peeling and the Reciprocal Motzkin--Straus Excess Bound}\label{sec:peeling}
+
+Set $u_i = d - a_i^{(0)} \ge 0$ and $U = \{i \in V : u_i > 0\}$. While $U$ contains a support $r$-clique $Q$ of $W$, set
+\[
+\gamma \;=\; \min\!\left(\min_{\{i, j\} \subseteq Q} \mu_i \mu_j W_{ij},\; \min_{i \in Q} \frac{\mu_i u_i}{r - 1}\right) \;>\; 0,
+\]
+assign weight $\gamma$ to $Q$, and subtract $\gamma / (\mu_i \mu_j)$ from $W_{ij}$ on all $\binom{r}{2}$ edges of $Q$. Each step keeps $a_i^{(0)} \le d$ and permanently deletes a support edge or drives some vertex out of $U$, so peeling terminates in finitely many steps with a remainder (still denoted $W$) whose positive-slack set $U = \{i : u_i > 0\}$ is support-$K_r$-free.
+
+\begin{lemma}[Reciprocal Excess Bound]\label{lem:recip-slack}
+After peeling, the positive-slack set $U = \{i \in V : u_i > 0\}$ satisfies
+\begin{equation}\label{eq:recip-slack}
+\sum_{i \in U} \frac{\mu_i}{d - u_i} \;\le\; r - 1 \qquad\text{and consequently}\qquad \int_i u_i \;\le\; \frac{(r - 1) d^2}{4}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Assign each vertex $i \in U$ an independent exponential clock of rate $\mu_i > 0$, and call $i \in U$ a \emph{winner} if its clock rings before every vertex in its closed support nonneighborhood $N^c_U[i] = \{j \in U : W_{ij} = 0\}$ (note $i \in N^c_U[i]$ since $W_{ii} = 0$). Any two distinct winners must satisfy $W_{ij} > 0$, so the winners form a support clique in $U$; since $U$ is support-$K_r$-free, at most $r - 1$ vertices win. For each $i \in U$, the probability that $i$ wins equals $\mu_i / \sum_{j \in N^c_U[i]} \mu_j$. Because $M_{ij} = 1$ for every $j \in N^c_U[i]$, we have $\sum_{j \in N^c_U[i]} \mu_j \le \int_j M_{ij} = d - u_i$ (forcing $d - u_i \ge \mu_i > 0$). Summing winning probabilities over $i \in U$ gives
+\[
+\sum_{i \in U} \frac{\mu_i}{d - u_i} \;\le\; \sum_{i \in U} \frac{\mu_i}{\sum_{j \in N^c_U[i]} \mu_j} \;=\; \mathbb{E}[\#\{\text{winners}\}] \;\le\; r - 1.
+\]
+(In Lean~4, this expectation inequality is formalized purely combinatorially via exact weighted summation over all permutations of $U$, avoiding any continuous probability theory.) Finally, $u_i(d - u_i) \le d^2 / 4$ gives $\int_i u_i = \sum_{i \in U} \frac{\mu_i}{d - u_i} \cdot u_i(d - u_i) \le \frac{(r-1)d^2}{4}$.
+\end{proof}
+
+\subsection{Coupled Linear-System Reweighting Scheme (All \texorpdfstring{$r \ge 4$}{r >= 4})}\label{sec:coupled-scheme}
+
+Our main finite-rank scheme couples the vertex-mass loss $Z = \int (1 - m_i)$ and the quadratic degree-variation penalty directly through an exact vertex-mass identity, eliminating the separate worst-case bounds of earlier iterations. Fix rational parameters $d, z, L, \lambda, \kappa \in (0, 1)$ and base deficit $\beta \in (0, 1)$ at clique size $r \ge 4$ ($q = r - 2$). Set
+\[
+K = \frac{r(q + 1)}{q}, \qquad c_\lambda = \left(1 - \frac{\lambda}{r}\right)\frac{r}{q}, \qquad \gamma_\lambda = \frac{r - 3\lambda}{2},
+\]
+\[
+N_0 = 1 - z, \qquad D_0 = N_0 - 2d, \qquad h_0 = \beta(N_0 - d) - d, \qquad S_0 = D_0 - \frac{2 h_0}{r}, \qquad v_0 = \frac{\beta(1 - d) - d}{r}.
+\]
+Assume the sign and box conditions
+\begin{equation}\label{eq:coupled-signs}
+h_0 > 0, \qquad S_0 > d, \qquad \gamma_\lambda \ge \lambda > 0, \qquad 2\lambda \le r, \qquad q D_0 > 2d,
+\end{equation}
+\begin{equation}\label{eq:coupled-box}
+\frac{\frac{r-1}{4} d^2 + d z + v_0}{S_0} < z, \qquad (1 - L)^2\!\left(1 + \frac{2(d + v_0)}{S_0}\right) < 1, \qquad r d + \frac{r}{2} \frac{(d + v_0)^2}{S_0} < q D_0 - 2d.
+\end{equation}
+
+Define the nonempty compact convex box $\mathcal{B}$ of pairs $(m, y) \in [1 - L, 1]^V \times [0, 1]^V$ satisfying $Z := \int_i (1 - m_i) \le z$. For any $(m, y) \in \mathcal{B}$, set $\nu_i = \mu_i m_i$ (writing $\int^\nu g = \sum_i \nu_i g_i$) and define
+\begin{align*}
+N &= 1 - Z, & D &= N - 2d, & h &= \beta(N - d) - d, \\
+v &= \frac{h}{r}, & S &= D - 2v, & \ell_i &= 1 - m_i, \\
+\Delta_i &= \int_j M_{ij} \ell_j, & a_i &= \int^\nu_j M_{ij} = d - u_i - \Delta_i, & P_i &= d - a_i + v(1 - y_i), \\
+B_{ij} &= \int^\nu_x M_{ix} M_{jx}, & C_{ij} &= N - a_i - a_j + B_{ij}, & t_i &= \sqrt{1 + \frac{2 P_i}{S}}.
+\end{align*}
+Notice that $h \ge h_0 > 0$ (since $N \ge N_0$) and $v \le v_0$. Because $a_i \le d$, $y_i \le 1$, and $h > 0$, we have the explicit sign fact
+\begin{equation}\label{eq:P-nonneg}
+P_i \;=\; u_i + \Delta_i + v(1 - y_i) \;\ge\; 0 \qquad (\forall i \in V),
+\end{equation}
+so the radicand $1 + 2 P_i / S$ is at least $1$, $t_i \ge 1$ is well defined, and $P_i \le d + v_0$.
+
+For any $(m, y) \in \mathcal{B}$, consider the linear system on all pairs $(i, j) \in V \times V$:
+\begin{equation}\label{eq:coupled-lin}
+q C_{ij} f_{ij} \;=\; r B_{ij} + \frac{r}{2} S (t_i - t_j)^2 + R_{ij} + R_{ji},
+\qquad R_{ij} = \int^\nu_x W_{ix} f_{ix} M_{jx}, \qquad H_i = \int^\nu_j W_{ij} f_{ij}.
+\end{equation}
+Since $C_{ij} \ge D \ge D_0 > 0$ and $\int^\nu_x W_{ix} M_{jx} \le d$, dividing \eqref{eq:coupled-lin} by $q C_{ij}$ yields a nonnegative linear operator of $\ell_\infty$ norm at most $\frac{2d}{q D_0} < 1$ (by \eqref{eq:coupled-signs}). Thus \eqref{eq:coupled-lin} has a unique symmetric nonnegative solution $f = f(m, y)$, varying continuously with $(m, y)$. Since $(t_i - t_j)^2 \le (P_i - P_j)^2 / S^2 \le (d + v_0)^2 / S_0^2$, condition \eqref{eq:coupled-box} implies
+\begin{equation}\label{eq:coupled-f-lt1}
+0 \;\le\; f_{ij} \;\le\; \frac{r d + \frac{r}{2}(d + v_0)^2 / S_0}{q D_0 - 2d} \;<\; 1.
+\end{equation}
+
+Define the continuous update $\mathcal{T} : \mathcal{B} \to \mathcal{B}$ by
+\[
+m_i^+ \;=\; \frac{1}{t_i}, \qquad y_i^+ \;=\; \min\!\left(1,\; \frac{H_i}{h}\right).
+\]
+By \eqref{eq:P-nonneg}, $m_i^+ \in (0, 1]$ and $1 - m_i^+ = \frac{t_i - 1}{t_i} \le \frac{P_i}{S} \le \frac{P_i}{S_0}$; integrating and using Lemma~\ref{lem:recip-slack} plus $\int \Delta_i \le d Z \le d z$ gives $\int (1 - m_i^+) \le \frac{\frac{r-1}{4} d^2 + d z + v_0}{S_0} < z$, while $(m_i^+)^2 = (1 + 2 P_i / S)^{-1} \ge (1 + 2(d + v_0)/S_0)^{-1} > (1 - L)^2$ gives $m_i^+ \ge 1 - L$. Thus $\mathcal{T}(\mathcal{B}) \subseteq \mathcal{B}$. By Brouwer's fixed-point theorem (formalized constructively in Lean~4 by compactness of $\mathcal{B}$ and sequential extraction from our deterministic Sperner approximate fixed-point theorem), $\mathcal{T}$ admits an exact fixed point $(m, y) \in \mathcal{B}$. All quantities below are evaluated at this fixed point.
+
+\begin{lemma}[Joint Row-and-Vertex Estimate]\label{lem:coupled-row-est}
+Suppose for contradiction that $H := \max_j H_j > h$, attained at $i \in V$. Set $a = a_i$, $T = \int^\nu_j W_{ij} B_{ij} \le a d$, $\rho = H^{-1} \int^\nu_x M_{ix} H_x \le d$, and $E = \int^\nu_{x, j} M_{ix} M_{ij} W_{jx} f_{jx} \ge 0$. Then
+\begin{align}
+h(q D - 2d) &\;\le\; r T - \frac{K T^2}{(N - a) D + T} - \left(1 - \frac{\lambda}{r}\right) E + \frac{r}{2}\frac{N(d - a)^2}{S} \notag \\
+&\qquad + \int_j J_j + \lambda\bigl(v(1 - 2d) - Z(S - d)\bigr), \label{eq:coupled-main-ineq}
+\end{align}
+where $J_j = \frac{r}{2} S m_j (t_j - 1)^2 - \lambda(P_j - S \ell_j) + \lambda m_j u_j$ satisfies
+\begin{equation}\label{eq:coupled-J-bound}
+J_j \;\le\; \lambda u_j + \frac{\gamma_\lambda (u_j + v + \Delta_j)^2 - \lambda u_j (u_j + v + \Delta_j)}{D + 2 u_j + 2 \Delta_j} \qquad (\forall j \in V).
+\end{equation}
+In addition,
+\begin{equation}\label{eq:coupled-E-bound}
+E \;\ge\; \frac{r}{q N}\!\left(\frac{T^2}{N - a} - d(a d - T)\right).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Since $H_i = H > h$, the fixed-point condition gives $y_i = 1$, hence $P_i = d - a$. Set $U_1 = \int^\nu_j W_{ij} B_{ij} f_{ij}$, $L_1 = \int^\nu_j W_{ij} f_{ij}\bigl((d - a_i) + (d - a_j)\bigr) \ge 0$, and $G_0 = \int_j \frac{r}{2} S m_j (t_j - 1)^2$. Because $C_{ij} = D + B_{ij} + (d - a_i) + (d - a_j)$, integrating \eqref{eq:coupled-lin} against $\nu_j W_{ij}$ and using $\int^\nu_j W_{ij} R_{ij} \le d H - U_1$, $\int^\nu_j W_{ij} R_{ji} = \rho H - E$, and $(t_i - t_j)^2 \le (t_i - 1)^2 + (t_j - 1)^2 \le \frac{(d - a)^2}{S^2} + (t_j - 1)^2$ (since $t_i, t_j \ge 1$) yields
+\begin{equation}\label{eq:coupled-row7}
+H(q D - d - \rho) + q L_1 \;\le\; r T - (q + 1) U_1 - E + \frac{r}{2}\frac{N(d - a)^2}{S} + G_0.
+\end{equation}
+For each $j$, write $b = B_{ij} \le d$ and $w = (d - a_i) + (d - a_j) \ge 0$. From \eqref{eq:coupled-lin}, $f_{ij} \ge \frac{r b}{q(D + b + w)}$. Because $q D \ge 2d \ge b$ (by \eqref{eq:coupled-signs}), we have $\bigl((q + 1) b + q w\bigr)\frac{r b}{q(D + b + w)} \ge \frac{r(q+1)}{q}\frac{b^2}{D + b}$. Weighted Cauchy--Schwarz over mass $\int^\nu_j W_{ij} = N - a$ gives
+\[
+(q + 1) U_1 + q L_1 \;\ge\; \frac{K T^2}{(N - a) D + T}.
+\]
+Similarly, $C_{jx} \le N$ gives $f_{jx} \ge \frac{r B_{jx}}{q N}$; expanding $W_{jx} = 1 - M_{jx}$ inside $E$, applying the four-cycle identity $\int^\nu_{x, j} M_{ix} M_{ij} B_{jx} = \int^\nu_y B_{iy}^2 \ge \frac{T^2}{N - a}$, and using $B_{jx} \le d$ with $T = \int^\nu_x M_{ix}(a_x - B_{ix})$ proves \eqref{eq:coupled-E-bound}.
+
+Next, we couple \eqref{eq:coupled-row7} with the global vertex-mass identity. At the fixed point, $y_j = \min(1, H_j / h) \ge H_j / H$ (trivially if $H_j \ge h$, and since $H > h$ otherwise). Integrating $W_{jx} f_{jx}$ against $M_{ij} + M_{ix} - M_{ij} M_{ix} = 1 - W_{ij} W_{ix} \le 1$ gives
+\[
+\int_j y_j \;\ge\; \int^\nu_j y_j \;\ge\; \frac{1}{H}\int^\nu_j H_j \;\ge\; 2\rho - \frac{E}{H}.
+\]
+Meanwhile, $\int_j \Delta_j = \int_j (d - u_j)\ell_j$ yields the exact vertex identity
+\[
+Z(S - d) + \int_j (P_j - S \ell_j) \;=\; \int_j m_j u_j + v\!\left(1 - \int_j y_j\right).
+\]
+Add $\lambda$ times the right-hand side minus the left-hand side (which equals zero) to the right-hand side of \eqref{eq:coupled-row7}, apply $\int y_j \ge 2\rho - E/H$ together with $v / H < v / h = 1/r$, and note two essential sign facts:
+\begin{enumerate}[label=(\roman*),nosep]
+\item $q D - d - \rho \ge q D - 2d > 0$ (by \eqref{eq:coupled-signs}, since $\rho \le d$), so $H > h$ implies $H(q D - d - \rho) \ge h(q D - d - \rho)$;
+\item $E \ge 0$ (since $M, W, f \ge 0$), so replacing its coefficient $-1 + \lambda v / H$ by the larger quantity $-(1 - \lambda / r) < 0$ (using $v / H < 1 / r$ and $\lambda < r$) only increases the right-hand side.
+\end{enumerate}
+Moving the $\rho$-terms to the right gives net coefficient $h - 2\lambda v = h(1 - 2\lambda/r) \ge 0$ (since $2\lambda \le r$), so $\rho \le d$ yields \eqref{eq:coupled-main-ineq}; substituting \eqref{eq:coupled-E-bound} multiplies $-(1 - \lambda/r)$ by $\frac{r}{q N}$ to produce the exact factor $-\frac{c_\lambda}{N}$.
+
+Finally, suppress the index $j$ and put $g = S m (t - 1)^2 = S (1 - m)^2 / m$. From $P = \frac{S}{2}(m^{-2} - 1)$ and $(1 + m)^2 \ge 4m$, we verify algebraically
+\[
+P - S\ell \;=\; \frac{1 + 2m}{2m} g \;\ge\; \frac{3}{2} g, \qquad g \;\le\; \frac{P^2}{S + 2P}, \qquad m \;\le\; 1 - \frac{P}{S + 2P}.
+\]
+Because $\gamma_\lambda = (r - 3\lambda)/2 \ge \lambda > 0$, substituting these bounds gives
+\[
+J_j \;\le\; \gamma_\lambda g + \lambda m u_j \;\le\; \lambda u_j + \frac{\gamma_\lambda P_j^2 - \lambda u_j P_j}{S + 2 P_j}.
+\]
+Since $P_j \mapsto \frac{\gamma_\lambda P_j^2 - \lambda u_j P_j}{S + 2 P_j}$ is nondecreasing for $P_j \ge u_j$ (as $\gamma_\lambda \ge \lambda$), increasing $P_j$ to $u_j + v + \Delta_j$ and using $S + 2(u_j + v + \Delta_j) = D + 2 u_j + 2 \Delta_j$ establishes \eqref{eq:coupled-J-bound}.
+\end{proof}
+
+We now state the scalar certificate that forces a contradiction whenever $H > h$.
+
+\begin{theorem}[Coupled Step Transfer $P_{r-1}(\beta) \Rightarrow P_r(d)$]\label{thm:coupled-transfer}
+Fix $r \ge 4$ ($q = r - 2$) and rationals $d, z, L, \lambda, \kappa, \beta \in (0, 1)$ satisfying \eqref{eq:coupled-signs}--\eqref{eq:coupled-box} and the three scalar monotonicity/convexity inequalities
+\begin{align}
+r - \frac{2 K d^2}{(N_0 - d) D_0} - \frac{c_\lambda}{N_0}\!\left(\frac{2 d^2}{N_0 - d} + d\right) &\;>\; 0, \label{eq:coupled-Tmono} \\
+r - \frac{2 K d^2}{((N_0 - d) D_0)^3} - \frac{2 c_\lambda d^2}{(N_0 - d)^3} &\;>\; 0, \label{eq:coupled-aconvex} \\
+r d^2 - \frac{K d^4}{(N_0 - d) D_0} - \frac{c_\lambda d^4}{N_0 (N_0 - d)} &\;>\; \frac{r d^2}{2 S_0}. \label{eq:coupled-a0}
+\end{align}
+Suppose $[0, z]$ is partitioned into closed slices $[\ell, u']$ on each of which, setting $n_+ = 1 - \ell$, $D_- = 1 - u' - 2d$, $v_+ = \frac{\beta(n_+ - d) - d}{r}$,
+\[
+Q(Z) = h(Z)(q D(Z) - 2d) - \kappa d Z - \lambda\bigl(v(Z)(1 - 2d) - Z(S(Z) - d)\bigr),
+\]
+$Q_{\min} = \min\!\bigl(Q(\ell),\, 2 Q\bigl(\frac{\ell + u'}{2}\bigr) - \frac{Q(\ell) + Q(u')}{2},\, Q(u')\bigr)$,
+\[
+A \;=\; \max_{w \in \{0,\, L d\}} \left(\frac{\gamma_\lambda (v_+ + w)^2}{D_- + 2 w} - \kappa w\right), \qquad
+F_+ \;=\; r d^2 - \frac{K d^4}{(n_+ - d)(n_+ - 2d) + d^2} - \frac{c_\lambda d^4}{n_+(n_+ - d)},
+\]
+and $B = (Q_{\min} - F_+ - A)/(r - 1)$, we have $B > 0$ and, for both $e \in \{0, 1\}$ and all $t \in [0, 1]$, the cubic polynomial
+\begin{equation}\label{eq:coupled-cubic}
+\Pi_e(t) \;=\; B \cdot \mathrm{den} - (d - u)\!\Bigl((\lambda u - \kappa w - A)\cdot \mathrm{den} + \gamma_\lambda P^2 - \lambda u P\Bigr) \;>\; 0,
+\end{equation}
+where $u = t d$, $w = e L(d - u)$, $P = u + v_+ + w$, and $\mathrm{den} = D_- + 2 u + 2 w$. Then $P_{r-1}(\beta)$ implies $P_r(d)$.
+\end{theorem}
+
+\begin{proof}
+At the fixed point $(m, y) \in \mathcal{B}$, suppose $H > h$. Substituting \eqref{eq:coupled-E-bound} into Lemma~\ref{lem:coupled-row-est}, \eqref{eq:coupled-Tmono} ensures the first line of \eqref{eq:coupled-main-ineq} increases in $T \in [0, a d]$, so it is maximized at $T = a d$. Condition \eqref{eq:coupled-aconvex} ensures convexity of the resulting expression in $a \in [0, d]$, and \eqref{eq:coupled-a0} guarantees its value at $a = 0$ (at most $\frac{r d^2}{2 S_0}$) is strictly less than its value at $a = d$, which is at most $F(N) := r d^2 - \frac{K d^4}{(N - d)D + d^2} - \frac{c_\lambda d^4}{N(N - d)} \le F_+$ on the slice $Z \in [\ell, u']$ containing $Z$ (as $N = 1 - Z \le n_+$ and $F$ is increasing in $N$).
+
+Because $Q(Z)$ is quadratic in $Z$, its quadratic Bernstein lower bound on $[\ell, u']$ satisfies $Q(Z) \ge Q_{\min}$. Define $j(u, w) = \lambda u + \frac{\gamma_\lambda (u + v_+ + w)^2 - \lambda u (u + v_+ + w)}{D_- + 2u + 2w} - \kappa w$. Polynomial division of the numerator in $w$ by the linear denominator $D_- + 2u + 2w$ leaves a nonnegative remainder (since $D_- / 2 > v_+$ follows from $S_0 > d$), so $j(u, w)$ is convex in $w \in [0, L(d - u)]$. Notice $0 \le \Delta_j \le L(d - u_j)$ because $\ell_k \le L$. For $u_j = 0$, $j(0, \Delta_j) \le A$; for $u_j > 0$ ($j \in U$), positivity of $\Pi_0$ and $\Pi_1$ gives $(d - u_j)(j(u_j, \Delta_j) - A) < B$. Applying Lemma~\ref{lem:recip-slack} and $\int \Delta_j \le d Z$ therefore yields
+\[
+\int_j J_j \;<\; A + (r - 1) B + \kappa d Z \;=\; Q_{\min} - F_+ + \kappa d Z \;\le\; Q(Z) - F(N) + \kappa d Z,
+\]
+contradicting \eqref{eq:coupled-main-ineq}! Hence $H_i \le h$ for every $i \in V$.
+
+Now clipping is inactive ($y_i = H_i / h$ and $P_i = d - a_i + (h - H_i)/r$). For each root $w \in V$, equip the link $L_w = \{i : W_{wi} > 0\}$ with unnormalized masses $\nu_i W_{wi}$ (total mass $N - a_w \ge N - d > 0$) and edge weights $W^{(w)}_{ij} = W_{ij}(1 - f_{ij}) \in [0, 1]$ (by \eqref{eq:coupled-f-lt1}). Every normalized link row deficit is at most
+\[
+\frac{a_i + H_i}{N - a_w} \;\le\; \frac{d + h}{N - d} \;=\; \beta,
+\]
+so $P_{r-1}(\beta)$ decomposes every link. Undoing normalization, multiplying by $\nu_w$, and appending $w$ yields a support-$K_r$ weighting whose coverage on every support edge $ij$, divided by $\mu_i \mu_j W_{ij}$, equals
+\[
+m_i m_j \!\left[C_{ij}(1 - f_{ij}) + \frac{2 C_{ij} - H_i - H_j + R_{ij} + R_{ji}}{q}\right].
+\]
+Substituting \eqref{eq:coupled-lin} cancels $R_{ij} + R_{ji}$ and $B_{ij}$ identically, reducing the bracket to
+\[
+\frac{r}{q}\!\left[N - a_i - a_j - \frac{H_i + H_j}{r} - \frac{S}{2}(t_i - t_j)^2\right]
+\;=\; \frac{r S}{2 q}\bigl(t_i^2 + t_j^2 - (t_i - t_j)^2\bigr)
+\;=\; \frac{r S}{q} t_i t_j.
+\]
+Since $m_i t_i = 1$, every support edge receives the exact uniform ratio $\frac{r S}{q} > 0$. Dividing all weights by $\frac{r S}{q}$ and restoring the peeled $r$-cliques completes $P_r(d)$.
+\end{proof}
+
+\subsection{Explicit Polytope Step Certificates and Uniform Infinite Tails}\label{sec:baseline-step}
+
+For the infinite tails ($r \ge 25$ and $r \ge 29$), shifted large-$r$ bound ($r \ge 5000$), and asymptotic constant $c_0$, we use the streamlined explicit polytope certificate $(r, b, d, z, h)$ (which keeps $f_{ij}$ as a direct coordinate rather than solving \eqref{eq:coupled-lin}). Put $k = r - 2$, $p = \frac{(r-1)d^2}{4}$, $A = d + \frac{h}{r}$, $D = 1 - z - 2d$, $E = D + d$, $s = D - \frac{2h}{r}$, $J = p + dz + \frac{h}{r}$, and $V = (h/r)^2 + AJ$. A tuple $(r, b, d, z, h)$ with $s > 0$ is a \emph{step certificate} if
+\begin{align}
+J &\;\le\; z s, \qquad
+\frac{1}{k}\!\left(\frac{r d^2}{D + d^2} + \frac{\frac{r V}{2s} + 2dh}{D}\right) \;\le\; h, \qquad
+\frac{1}{k E}\!\left(\frac{r(A^2 + AJ)}{2s} + 2dh\right) \;\le\; h, \label{eq:step-row} \\
+&\qquad\qquad \frac{r\bigl(d + \frac{A^2}{2s}\bigr) + 2h}{k D} \;\le\; 1, \qquad\qquad \frac{d + h}{1 - z - d} \;\le\; b. \label{eq:step-cap-link}
+\end{align}
+On the polytope $\mathcal{P} = \{(m, f) \in [0, 1]^V \times [0, 1]^{V \times V}_{\mathrm{sym}} : \int (1 - m_i) \le z,\; \int_j W_{ij} f_{ij} \le h\}$, the update $v_i = \sqrt{1 + 2 P_i / S} - 1$, $m_i^+ = (1 + v_i)^{-1}$, $f_{ij}^+ = \bigl(r[B_{ij} + \frac{S}{2}(v_i - v_j)^2] + R_{ij} + R_{ji}\bigr)/(k C_{ij})$ maps $\mathcal{P}$ into $\mathcal{P}$ by row-specific denominator convexity ($\Phi(a) \le \max\{\Phi(0), \Phi(d)\} \le h$), and deterministic iterated barycentric-subdivision Sperner fixed points plus the same exact cancellation identity prove $P_{r-1}(b) \Rightarrow P_r(d)$.
+
+\begin{proposition}[Uniform Infinite Tail Induction]\label{prop:tail}
+Fix $c, Z, B \in (0, 1)$ and $t \in (0, 1/2)$, and define $D_0 = 1 - (Z + 2c)t$, $s_0 = D_0 - 2 B t^3$, $J_0 = \frac{c^2}{4} + c Z t + B t^2$, and $V_0 = B^2 t^3 + (c + B t^2) J_0$. Suppose $D_0 > 0$, $s_0 > 0$, and
+\begin{align}
+J_0 &\;\le\; Z s_0, & c^2 + \frac{V_0}{2 s_0} + 2 c B t^2 &\;\le\; B(1 - 2t) D_0, \label{eq:tail-12} \\
+\frac{(c + B t^2)^2 + (c + B t^2) J_0}{2 s_0} + 2 c B t^2 &\;\le\; B(1 - 2t) D_0, & c t + \frac{(c t + B t^3)^2}{2 s_0} + 2 B t^3 &\;\le\; (1 - 2t) D_0, \label{eq:tail-34}
+\end{align}
+and $B \le c(1 - Z - c)$. Then for every $L \in \N$ and every $r \ge 4$ with $1/r \le t$, setting $x = \frac{1}{r + L}$, $d = cx$, $z = Zx$, $h = Bx^2$, and $b = \frac{cx}{1 - x}$ yields a valid step certificate $(r, b, d, z, h)$.
+\end{proposition}
+
+\begin{proof}
+Since $x \le 1/r \le t$, we have $(r - 1)x \le rx \le 1$, $x/r \le t^2$, $x^2/r \le t^3$, $D \ge D_0$, $E \ge D_0$, $s \ge s_0$, $k = r - 2 \ge r(1 - 2t)$, $J \le J_0 x$, $A \le (c + B t^2)x$, and $(h/r)^2 + AJ \le V_0 x^2$. Dividing \eqref{eq:step-row}--\eqref{eq:step-cap-link} by $x$, $rx^2$, $rx^2$, and $r$ reduces them directly to \eqref{eq:tail-12}--\eqref{eq:tail-34}, while $(cx + Bx^2)/(1 - (Z+c)x) \le cx/(1-x)$ follows from $B \le c(1 - Z - c)$.
+\end{proof}
+
+\subsection{Proof of Theorems~\ref{thm:conditional}(1)--(2) and~\ref{thm:self-contained}}\label{sec:tables}
+
+The $42$ coupled rational certificate rows ($r = 4, \dots, 24$ for both triangle bases $\beta_3 = 1/4$ and $\beta_3 = 43/200$) are collected in Appendix~\ref{app:42rows} (Table~\ref{tab:42rows}); each row chains the preceding row's $d$ as $\beta$, and exact adaptive quadratic-Bernstein $Z$-slicing together with exact cubic-Bernstein positivity of $\Pi_0, \Pi_1$ holds strictly in exact rational arithmetic ($26$ $Z$-slices and $162$ cubic checks for base $1/4$; $24$ $Z$-slices and $144$ cubic checks for base $43/200$).
+
+\begin{proof}[Proof of Theorems~\ref{thm:conditional}(1)--(2) and~\ref{thm:self-contained}]
+For the Delcourt--Postle branch ($\beta_3 = 1/4$), Table~\ref{tab:42rows} in Appendix~\ref{app:42rows} proves $P_4(0.136500)$ ($\delta_{K_4}^* \le 0.863500$), $P_5(0.098083)$ ($\delta_{K_5}^* \le 0.901917$), and $\min_{4 \le r \le 24} r d_r = 15 \cdot 0.029071 = 0.436065 > 0.436$. Four explicit polytope bridge certificates \eqref{eq:step-row}--\eqref{eq:step-cap-link} at tuples $(r,\, 10^6 d,\, 10^8 z,\, 10^8 h)$ equal to
+\begin{align*}
+&(25, 17551, 201200, 36844), & &(26, 16882, 193783, 33869), \\
+&(27, 16263, 186920, 31289), & &(28, 15688, 180537, 29050)
+\end{align*}
+satisfy $r d_r > 0.436$ and hand off at $r = 28$ ($d_{28} = 0.015688 > 0.436/28$) to Proposition~\ref{prop:tail} with $t = 1/29$, $L = 0$, $c = 436/1000$, $Z = 251/5000$, and $B = 34987/156250$, closing all $r \ge 29$.
+
+For the self-contained branch ($\beta_3 = 43/200$ from Theorem~\ref{thm:tri-base}), Table~\ref{tab:42rows} proves $P_4(0.126040)$ ($\delta_{K_4}^* \le 0.873960$), $P_5(0.092669)$ ($\delta_{K_5}^* \le 0.907331$), and $\min_{4 \le r \le 24} r d_r = 12 \cdot 0.035672 = 0.428064 > 0.428$. At $r = 24$, $d_{24} = 0.018096 > 0.428 / 24$; applying Proposition~\ref{prop:tail} with $t = 1/25$, $L = 0$, $c = 428/1000$, $Z = 61/1250$, and $B = 279787/1250000$ closes all $r \ge 25$.
+
+For $r \ge 5000$, apply Proposition~\ref{prop:tail} with $t = 1/5000$, $L = 600$, and $(c, Z, B) = (0.46, 0.053, 0.22397)$ from $r_0 = 4999$ (since $\frac{0.46}{4999 + 600} < \frac{0.428}{4999}$). Finally, as $t \downarrow 0$, Proposition~\ref{prop:tail} limits to $Z > c^2/4$, $B > c^2 + c^3/8$, and $B < c(1 - Z - c)$, i.e., $2c + \frac{3}{8} c^2 < 1$, which holds for every $0 < c < c_0 = (\sqrt{352} - 16)/6$. For any such $c$, set $\delta = (1 - 2c - \frac{3}{8} c^2)/4 > 0$, $Z = c^2/4 + \delta c$, $B = c^2 + c^3/8 + \delta c$, and $t' = \min(10^{-3}, \delta c / 40)$, then pick $r_0 \ge \max(4, \lceil 1/t' \rceil)$ and $L > c r_0 / 0.428$; these parameters satisfy Proposition~\ref{prop:tail} and the handover at $r_0$, proving Theorem~\ref{thm:self-contained}(5).
+\end{proof}
+
+\begin{remark}[Leading-Order Asymptotics of the Coupled Scheme]
+In Theorem~\ref{thm:coupled-transfer}, sending $r \to \infty$ with $d = c/r$ suggests the leading-order condition $2c + \mu c^2 < 1$ where $\mu = \max_{\theta \in [0, 1]} (1 - \theta)(\theta + \theta^2/2) = (7\sqrt{7} - 10)/27 \approx 0.31556$, whose root is $c \approx 0.46577$. We record this only as a heuristic sketch; the rigorously proved and Lean-formalized asymptotic lower bound in Theorem~\ref{thm:self-contained}(5) is $c_0 = (\sqrt{352} - 16)/6 \approx 0.460277$.
+\end{remark}
+
+\section{Regular and Degree-Squared \texorpdfstring{$K_4$}{K4} Threshold at 0.8599}\label{sec:regular}
+
+We now prove Theorem~\ref{thm:conditional}(3) without preliminary peeling. Assume $P_3(1/4)$, and let $(V, \mu, W)$ have constant row deficit $\int_j M_{ij} = d \in (0, d_0]$ for all $i \in V$, where $d_0 = 1401/10000 = 0.1401$. Set $D = 1 - 2d$, $B_{ij} = \int_x M_{ix} M_{jx}$, $C_{ij} = D + B_{ij}$, $H_* = \frac{1629}{500} d^2$, and $q_* = \frac{H_*}{1 - 4d}$. For $q \in [0, q_*]^V$, define $Q_i = \int_x M_{ix} q_x$, $B^q_{ij} = \int_x M_{ix} M_{jx} q_x$, and $G_{ij} = \bigl(2 - \frac{q_i + q_j}{2}\bigr) B_{ij} - B^q_{ij} \in [2(1 - q_*) B_{ij}, 2 B_{ij}]$. Solve the symmetric linear system ($f_{ii} = 0$):
+\begin{equation}\label{eq:reg-lin}
+C_{ij} f_{ij} \;=\; G_{ij} + \frac{R_{ij} + R_{ji}}{2}, \qquad R_{ij} \;=\; \int_x W_{ix} f_{ix} M_{jx}.
+\end{equation}
+Because $d / D < 1$, the Neumann series yields a unique symmetric nonnegative solution $f(q)$, continuous and coordinatewise nonincreasing in $q$, satisfying $\frac{2(1 - q_*) B_{ij}}{D + B_{ij}} \le \frac{G_{ij}}{C_{ij}} \le f_{ij} \le \frac{2d}{D - d} < 1 - q_*$.
+
+\begin{lemma}[Intersection Recovery and Uniform Row Bound]\label{lem:reg-row}
+For every $q \in [0, q_*]^V$, the solution $f$ of \eqref{eq:reg-lin} satisfies $H_i := \int_j W_{ij} f_{ij} \le H_*$ for all $i \in V$.
+\end{lemma}
+
+\begin{proof}
+Let $H = \max_i H_i$ be attained at $i$, and put $T = \int_j W_{ij} B_{ij} \le d^2$ and $U = \int_j W_{ij} B_{ij} f_{ij}$. By regularity, $\int_j W_{ij} R_{ij} = d H - U$ and $\int_j W_{ij} R_{ji} \le d H - E$, where $E = \int_{x, j} M_{ix} M_{ij} W_{jx} f_{jx} \ge 0$. Integrating \eqref{eq:reg-lin} against $W_{ij}$ gives $(D - d) H \le \int_j W_{ij}(G_{ij} - \frac{3}{2} B_{ij} f_{ij}) - E/2$. Using $f_{ij} \ge G_{ij}/C_{ij}$, $1 - \frac{3 B_{ij}}{2 C_{ij}} \ge 0$, $G_{ij} \le 2 B_{ij}$, and Cauchy--Schwarz bounds the first integral by $2T - \frac{3 T^2}{(1 - d)D + T}$. Lower-bounding $E/2$ via $f_{jx} \ge \frac{2(1 - q_*) B_{jx}}{1 - d}$, $1 - q_* > 0.854$, and the four-cycle identity gives
+\[
+(1 - 3d) H \;\le\; 2 T - \frac{3 T^2}{(1 - d)D + T} - \frac{0.854}{1 - d}\!\left(\frac{T^2}{1 - d} - d(d^2 - T)\right).
+\]
+This right-hand side is strictly increasing on $T \in [0, d^2]$, so its maximum at $T = d^2$ satisfies $(1 - 3d)\frac{1629}{500} - 2 + \frac{3 d^2}{(1 - d)D + d^2} + \frac{0.854 d^2}{(1 - d)^2} > 0.00354 > 0$ at $d_0$ (and strictly larger on $(0, d_0)$). Hence $H \le H_*$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:conditional}(3)]
+The coordinatewise nondecreasing continuous map $\Psi_i(q) = (2 Q_i(q) + H_* - H_i(q))/D$ maps $[0, q_*]^V$ into itself by Lemma~\ref{lem:reg-row}, so iterating from $q^{(0)} = 0$ converges to a fixed point $q^*$ with $D q_i^* = 2 Q_i + H_* - H_i$. Set $\lambda_i = 1 - q_i^* \ge 1 - q_* > 0$. At each root $w$, equip $N(w)$ with edge weights $W_{ij}(1 - f_{ij}/\lambda_w) \in [0, 1]$; every normalized link deficit is at most $(d + H_*/(1 - q_*))/(1 - d) \le 1/4$ (minimum slack $3.497 \times 10^{-5}$ at $d_0$). Applying $P_3(1/4)$, scaling by $\mu_w \lambda_w$, and appending $w$ yields edgewise coverage ratio $2D - \int q^* - H_* > 0$ on every support edge, proving the weighted regular theorem. Finally, if $\delta = \delta(G) > 0$ and $\delta^2 \ge 0.8599\,n\,\dbar(G)$, define $\mu_i = \deg(i)/(n\,\dbar(G))$ and $W_{ij} = \one_{ij \in E(G)}\,\delta^2/(\deg(i)\deg(j)) \in [0, 1]$; every vertex then has constant row sum $\delta^2/(n\,\dbar(G)) \ge 0.8599$ and every edge has constant demand $\delta^2/(n^2 \dbar(G)^2)$, reducing directly to the weighted regular case.
+\end{proof}
+
+\section{Occupancy Obstructions and Two-Class Lower Bounds}\label{sec:lower}
+
+For any fractional $K_r$-decomposition $w$ of $G$ on $n$ vertices and any subset $X \subseteq V(G)$ of size $x n$, the integer inequality $(t - k)(t - k - 1) \ge 0$ for clique occupancy $t = |Q \cap X|$ ($0 \le k \le r - 1$) sums to
+\begin{equation}\label{eq:occ}
+I - k L + \binom{k + 1}{2} T \;\ge\; 0,
+\end{equation}
+where $T = \frac{e(G)}{n^2 \binom{r}{2}}$, $L = \frac{\sum_{u \in X} \deg(u)}{n^2(r - 1)}$, and $I = \frac{e(G[X])}{n^2}$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:lower}]
+For $r \ge 4$, $1 \le k \le r - 2$, and $\delta(G) \ge (1 - d)n$, \eqref{eq:occ} yields
+\begin{equation}\label{eq:occ-quad}
+2\!\left(I - k L + \binom{k + 1}{2} T\right) \;\ge\; x^2 - \left(d + \frac{2k(1 - d)}{r - 1}\right)x + \frac{k(k+1)(1 - d)}{r(r-1)},
+\end{equation}
+with equality on the complete join of an $(x - d)n$-regular graph on $X$ and a $(1 - x - d)n$-regular graph on $V \setminus X$ ($d \le x \le 1 - d$). For $d < 1/r$, the discriminant of \eqref{eq:occ-quad} is maximized at $k = 1$, with numerator $F_r(d) = r(2 + (r-3)d)^2 - 8(r-1)(1-d)$, strictly increasing on $[0, 1/r]$ from $8 - 4r < 0$ to $(r-1)^2/r > 0$. For any rational $d \in (d_r, 1/r)$, the rational minimizer $x = \frac{d}{2} + \frac{1 - d}{r - 1} \in (d, 1 - d)$ makes \eqref{eq:occ-quad} strictly negative, and clearing denominators yields a $(1 - d)N$-regular complete join of two regular circulant graphs violating \eqref{eq:occ}. For $r = 4$, $d_4 = 3\sqrt{3} - 5$ gives $1 - d_4 = 6 - 3\sqrt{3}$. For $r = 5$, $d_5 = \frac{4\sqrt{6} - 9}{5}$ gives $1 - d_5 = \frac{14 - 4\sqrt{6}}{5} \approx 0.840408 > 21/25$, and $d = 399/2500$, $x = 2899/10000$, $N = 20{,}000$ gives a $16{,}808$-regular join of circulants of orders $5{,}798$ and $14{,}202$ with pairing $-201/200{,}000{,}000 < 0$. Letting $r \to \infty$ in $F_r(d_r)/r = 0$ gives $\lim_{r \to \infty} r d_r = 2\sqrt{2} - 2$.
+\end{proof}
+
+\section{Computational Verification, Lean~4.37.0 Formalization, and Provenance}\label{sec:verification}
+
+\subsection{Solver-Free Exact Rational and Integer Python Verifier}
+
+The standard-library verifier \nolinkurl{verify/verify_clique_decomp.py} runs under \texttt{python3 -O -W error} (using explicit runtime \texttt{require(\dots)} guards rather than \texttt{assert}, zero floating-point proof decisions, and zero external LP/SDP solvers) across eight gates:
+\begin{enumerate}[label=(\arabic*),nosep]
+\item \emph{Coupled general-$r$ rows, bridges, and tails:} all $42$ coupled rows (Table~\ref{tab:42rows} in Appendix~\ref{app:42rows}; $26$ $Z$-slices / $162$ cubic checks for base $1/4$; $24$ $Z$-slices / $144$ cubic checks for base $43/200$), $4$ DP bridge rows ($r = 25, \dots, 28$), all $3$ infinite tails ($0.436$, $0.428$, and shifted $0.46, L = 600$ at $r \ge 5000$), and the enclosure $0.460277 < c_0 < 0.460278$.
+\item \emph{Triangle base $P_3(43/200)$:} $34$-leaf bidegree-$(3, 2)$ Bernstein quadtree with minimum coefficient $42{,}788{,}537 / 131{,}072{,}000{,}000$.
+\item \emph{Regular $K_4$ at $0.8599$:} all $7$ exact rational endpoint inequalities (minimum slack $3.497 \times 10^{-5}$).
+\item \emph{Theorem~\ref{thm:lower}:} exact root checks for $r = 4, \dots, 100$ and the explicit $K_5$ witness (pairing $-201 / 200{,}000{,}000$ at $0.8404$).
+\item \emph{Theorem~\ref{thm:dual-obstructions}(1) (Appendix~\ref{app:dual}):} exact $\Q(\sqrt{3})$ verification of \eqref{eq:cut-id} and the packing remainder.
+\item \emph{Theorem~\ref{thm:joins}(1) (Appendix~\ref{app:joins}):} solver-free replay of the stored regular-join DAG certificate (\nolinkurl{certs/theorem2_regular_join_cert.json}, $916$ exact $\Q(\sqrt{3})$ solves over $399$ DAG cells; Table~\ref{tab:join-dag}).
+\item \emph{Theorem~\ref{thm:joins}(2) (Appendix~\ref{app:joins}):} exact $480 \times 2$ positive $4$-simplex Bernstein coefficients for $U$ and $W$, plus the proportional-discharging obstruction fraction.
+\item \emph{Theorem~\ref{thm:dual-obstructions}(2) (Appendix~\ref{app:dual}):} solver-free integer replay of the stored flag certificates (\nolinkurl{certs/theorem4_flag_sdp_certs.json}) across $k = 1, \dots, 5$ (Table~\ref{tab:flag-certs}).
+\end{enumerate}
+
+\subsection{End-to-End Lean~4.37.0 Formalization}
+
+Every fractional theorem in Theorems~\ref{thm:conditional}--\ref{thm:lower} and Appendices~\ref{app:joins}--\ref{app:dual} (Theorems~\ref{thm:joins} and~\ref{thm:dual-obstructions}) is formalized end-to-end over Mathlib's native \texttt{SimpleGraph} in \nolinkurl{lean/} (Lean~4.37.0, Mathlib \texttt{v4.37.0}). Every file uses the Lean~4 \texttt{module} header on line~1, stays under $4{,}000$ lines, compiles cleanly with \texttt{lake build --wfail} (zero warnings), passes full kernel replay via \texttt{leanchecker}, contains zero \texttt{sorry}, zero \texttt{admit}, zero \texttt{native\_decide}, and zero custom axioms across all built files, and depends strictly on \texttt{[propext, Classical.choice, Quot.sound]} across every audited declaration in \texttt{Audit.lean} and every reachable project constant. Every Delcourt--Postle-conditional theorem (Theorem~\ref{thm:conditional} and Theorem~\ref{thm:dual-obstructions}(1)) takes \texttt{UnweightedThreshold 3 (1 / 4)} as an explicit hypothesis rather than an axiom. Table~\ref{tab:lean} summarizes the modular architecture.
+
+\begin{table}[htbp]
+\centering
+\caption{Modular architecture of the Lean~4.37.0 formalization \nolinkurl{lean/}. All built files pass \texttt{lake build --wfail}, \texttt{leanchecker}, and \texttt{AxiomSweep} with zero \texttt{sorry}, zero \texttt{native\_decide}, and strictly standard axioms.}
+\label{tab:lean}
+\scriptsize
+\renewcommand{\arraystretch}{0.96}
+\begin{tabular}{@{}l r r >{\raggedright\arraybackslash}p{7.1cm}@{}}
+\toprule
+File & Lines & Audited decls & Formalized mathematical content \\
+\midrule
+\texttt{Basic.lean} & 1,655 & 18 & Native \texttt{SimpleGraph} decompositions, weighted graphs, Farkas duality, blowup transfer \\
+\texttt{TriangleBase.lean} & 872 & 10 & $34$-leaf Bernstein kernel \texttt{decide} proof of $P_3(43/200)$ \\
+\texttt{Sperner.lean} & 1,005 & 16 & Barycentric subdivision, Sperner's Lemma, simplex approximate fixed points \\
+\texttt{JointReweighting.lean} & 3,451 & 25 & Motzkin--Straus peeling, repaired row convexity, exact cancellation, step transfer \\
+\texttt{RegularK4.lean} & 1,716 & 11 & Linear system \eqref{eq:reg-lin}, intersection recovery, regular and $\delta^2 \ge 0.8599 n \dbar$ bounds \\
+\texttt{Obstructions.lean} & 2,140 & 15 & Occupancy \eqref{eq:occ}, Theorem~\ref{thm:lower}, $K_5$ $0.8404$ witness, $(14-4\sqrt{6})/5$, regular $3$-part $6-3\sqrt{3}$ \\
+\texttt{MainTheorems.lean} & 869 & 17 & Polytope rows, infinite tail induction (Proposition~\ref{prop:tail}), shifted $0.46/(r+600)$, asymptotic $c_0$ \\
+\texttt{JointCoupled.lean} & 1,326 & 11 & Reciprocal excess bound \eqref{eq:recip-slack}, exact simplex fixed points, cubic/quadratic Bernstein checks \\
+\texttt{JointCoupledStep.lean} & 2,552 & 10 & Coupled linear system \eqref{eq:coupled-lin}, joint row-and-vertex estimate, coupled step transfer \\
+\texttt{JointCoupledRows.lean} & 391 & 9 & $42$ coupled rows, $4$ bridges, upgraded $0.863500$/$0.901917$/$1 - 0.436/r$ and $0.873960$/$0.907331$/$1 - 0.428/r$ \\
+\texttt{JoinCutAndIrregular.lean} & 3,622 & 33 & Theorem~\ref{thm:dual-obstructions}(1) (Remark~3.18 packing from DP) and Theorem~\ref{thm:joins}(2) (irregular $3$-part $6-3\sqrt{3}$) \\
+\texttt{JoinRegularData.lean} & 1,400 & -- & Stored exact $\Q(\sqrt{3})$ polarization DAG data ($916$ witnesses, $399$ cells) \\
+\texttt{JoinRegularCone.lean} & 2,623 & 44 & Kernel \texttt{decide} verification of polarization DAG over $\Q(\sqrt{3})$ \\
+\texttt{JoinRegular.lean} & 2,886 & 3 & Farkas reduction, regular lifting, Theorem~\ref{thm:joins}(1) (arbitrary regular joins) \\
+\texttt{FlagCertData.lean} & 130 & -- & Balanced literal \texttt{GTree} encoding of integer $5$-vertex Flag-SDP certificates \\
+\texttt{FlagObstruction.lean} & 2,888 & 38 & $792$-orbit completeness, kernel Flag-SDP verification, Theorem~\ref{thm:dual-obstructions}(2) \\
+\texttt{FractionalCliqueDecomp.lean} & 18 & -- & Root library re-export \\
+\texttt{PalomarSolution.lean} & 475 & 31 & Pure term-mode Palomar twins ($0$ \texttt{by}, $0$ \texttt{sorry}, $0$ \texttt{private}, verbatim match with stub) \\
+\texttt{Audit.lean} & 628 & -- & \texttt{\#check} + \texttt{\#print axioms} for all $291$ audited core and Palomar declarations \\
+\midrule
+\emph{Built total (19 files)} & 30,647 & 291 & \emph{0 \texttt{sorry}, 0 warnings, strictly \texttt{[propext, Classical.choice, Quot.sound]}} \\
+\texttt{PalomarChallenge.lean} & 475 & (31) & Mathlib-only Palomar challenge stub ($31$ intentional \texttt{sorry}s) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Reproducibility and AI-Assistance Provenance}
+
+Running \texttt{./verify\_all.sh} from the repository root executes the full verification pipeline with zero hardcoded user paths: (1)~replaying all stored certificates under \texttt{python3 -B -O -W error} via \texttt{verify/verify\_clique\_decomp.py}, validating \texttt{lean/formalization.yaml}, and checking temp-directory \LaTeX{} compilation; and (2)~running the five-gate Lean~4.37.0 audit (\texttt{lean/verify\_all.sh}: source hygiene and $< 4{,}000$-line check, \texttt{lake build --wfail} and \texttt{PalomarChallenge}, \texttt{leanchecker} full kernel replay, $291$-declaration \texttt{Audit.lean} plus full reachable \texttt{AxiomSweep}, and \texttt{KernelCompare} across all $31$ flagship statements).
+
+\emph{Provenance disclosure:} This manuscript, its Lean~4.37.0 formalization, and its exact verification suite were developed with extensive AI research assistance (large language models used for proof exploration, adversarial checking, certificate search, Lean~4 formalization, and manuscript editing) under the direction of James Kurz. The author has not verified every line of every proof or certificate table by hand, and the manuscript has not yet undergone external human peer review. Mathematical certainty for every fractional theorem rests on the independent Lean~4.37.0 kernel and solver-free exact verification suite, while the asymptotic integral transfer in Corollary~\ref{cor:integral} is cited on paper from~\cite{GKLMO2016}.
+
+\appendix
+
+\section{Exact 42-Row Coupled Certificate Table}\label{app:42rows}
+
+Table~\ref{tab:42rows} lists the $21$ coupled rational certificate rows ($r = 4, \dots, 24$) for each triangle base ($\beta_3 = 1/4$ and $\beta_3 = 43/200$) used in Section~\ref{sec:tables}, chaining each row's $d$ as the next row's $\beta$. On every row, exact adaptive quadratic-Bernstein $Z$-slicing and exact cubic-Bernstein positivity of $\Pi_0, \Pi_1$ hold strictly in exact rational arithmetic ($26$ $Z$-slices and $162$ cubic checks total for base $1/4$; $24$ $Z$-slices and $144$ cubic checks total for base $43/200$).
+
+\begin{table}[htbp]
+\centering
+\caption{Exact coupled rational step certificates for $r = 4, \dots, 24$ (scaled integers $10^6 d$, $10^6 z$, $10^5 L$, $10^3 \lambda$, $10^4 \kappa$). Each row uses the preceding row's $d$ as $\beta$, starting from $\beta_3 = 1/4$ (Delcourt--Postle) or $\beta_3 = 43/200$ (self-contained).}
+\label{tab:42rows}
+\scriptsize
+\begin{tabular}{@{}r rrrrr c rrrrr@{}}
+\toprule
+ & \multicolumn{5}{c}{Base $\beta_3 = 1/4$ (Delcourt--Postle)} & & \multicolumn{5}{c}{Base $\beta_3 = 43/200$ (Self-Contained)} \\
+\cmidrule(lr){2-6}\cmidrule(lr){8-12}
+$r$ & $10^6 d$ & $10^6 z$ & $10^5 L$ & $10^3 \lambda$ & $10^4 \kappa$ & & $10^6 d$ & $10^6 z$ & $10^5 L$ & $10^3 \lambda$ & $10^4 \kappa$ \\
+\midrule
+ 4 & 136500 & 68999 & 18326 & 775 & 685 & & 126040 & 50161 & 16120 & 629 & 677 \\
+ 5 &  98083 & 21673 & 11152 & 530 & 430 & &  92669 & 18591 & 10423 & 480 & 390 \\
+ 6 &  77710 & 12904 &  8445 & 475 & 287 & &  74313 & 11574 &  8036 & 444 & 260 \\
+ 7 &  64809 &  9353 &  6896 & 453 & 215 & &  62449 &  8584 &  6625 & 431 & 200 \\
+ 8 &  55813 &  7437 &  5865 & 443 & 172 & &  54067 &  6924 &  5671 & 425 & 161 \\
+ 9 &  49133 &  6231 &  5122 & 437 & 143 & &  47784 &  5859 &  4974 & 422 & 135 \\
+10 &  43954 &  5395 &  4556 & 434 & 123 & &  42877 &  5111 &  4439 & 421 & 117 \\
+11 &  39809 &  4778 &  4109 & 433 & 108 & &  38927 &  4552 &  4014 & 421 & 104 \\
+12 &  36411 &  4300 &  3745 & 432 &  97 & &  35672 &  4116 &  3667 & 422 &  93 \\
+13 &  33566 &  3918 &  3444 & 432 &  87 & &  32939 &  3764 &  3377 & 422 &  84 \\
+14 &  31151 &  3604 &  3189 & 432 &  80 & &  30609 &  3473 &  3132 & 423 &  77 \\
+15 &  29071 &  3341 &  2971 & 432 &  74 & &  28600 &  3228 &  2921 & 424 &  71 \\
+16 &  27260 &  3117 &  2781 & 432 &  68 & &  26847 &  3019 &  2738 & 425 &  66 \\
+17 &  25667 &  2924 &  2615 & 433 &  64 & &  25302 &  2837 &  2577 & 426 &  61 \\
+18 &  24255 &  2754 &  2469 & 433 &  60 & &  23930 &  2678 &  2435 & 427 &  58 \\
+19 &  22994 &  2605 &  2338 & 434 &  56 & &  22703 &  2536 &  2308 & 427 &  55 \\
+20 &  21861 &  2472 &  2221 & 434 &  53 & &  21598 &  2410 &  2194 & 428 &  52 \\
+21 &  20837 &  2352 &  2115 & 435 &  50 & &  20598 &  2297 &  2091 & 429 &  49 \\
+22 &  19906 &  2244 &  2019 & 435 &  48 & &  19689 &  2194 &  1997 & 430 &  47 \\
+23 &  19056 &  2147 &  1932 & 436 &  45 & &  18858 &  2101 &  1911 & 431 &  45 \\
+24 &  18277 &  2057 &  1852 & 436 &  44 & &  18096 &  2015 &  1833 & 431 &  43 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\FloatBarrier
+\section{Exact \texorpdfstring{$6 - 3\sqrt{3}$}{6 - 3 sqrt(3)} Threshold on Join Classes and Polarization DAG Certificates}\label{app:joins}
+
+\begin{theorem}[Exact $6 - 3\sqrt{3}$ $K_4$ Threshold on Join Classes, Self-Contained]\label{thm:joins}
+Unconditionally, the threshold $\theta = 6 - 3\sqrt{3}$ is sharp on both of the following graph classes:
+\begin{enumerate}[label=(\arabic*),nosep]
+\item \emph{Arbitrary regular joins:} let $G = H_1 + \cdots + H_k$ be the complete join of any finite nonempty family of nonempty regular simple graphs $H_i$ each having internal degree at most $|V(H_i)|/2$ (in particular, any finite family of regular triangle-free graphs). If $\delta(G) \ge \theta |V(G)|$, then $G$ admits a fractional $K_4$-decomposition.
+\item \emph{Irregular three-part triangle-free joins:} let $G = H_1 + H_2 + H_3$ be the complete join of three nonempty arbitrary (possibly irregular) triangle-free simple graphs. If $\delta(G) \ge \theta |V(G)|$, then $G$ admits a fractional $K_4$-decomposition.
+\end{enumerate}
+In both classes, for every $\varepsilon > 0$ there exists a regular join of three bipartite circulant graphs with $\delta(G) \ge (\theta - \varepsilon)|V(G)|$ admitting no fractional $K_4$-decomposition.
+\end{theorem}
+
+We first record the exact cut identity underlying both Theorem~\ref{thm:joins} and Theorem~\ref{thm:dual-obstructions}(1). For any bipartition $V = X \sqcup Y$ with relative masses $x, y = 1 - x$, internal edge masses $b_X = e(G[X])/n^2$, $b_Y = e(G[Y])/n^2$, and cross mass $c = e(X, Y)/n^2$, assigning prices $(3, 1, -1)$ on $(E(X), E(Y), E(X, Y))$ gives score $3(t - 1)(t - 2) \ge 0$ on every $K_4$ with $t$ vertices in $X$, and using $d_*^2 + 10 d_* - 2 = 0$ yields the exact identity
+\begin{equation}\label{eq:cut-id}
+3 b_X + b_Y - c \;=\; 3\!\left(b_X - \frac{x(x - d_*)}{2}\right) + \left(b_Y - \frac{y(y - d_*)}{2}\right) + (xy - c) + 3(x - x_*)^2,
+\end{equation}
+where $x_* = (2 + d_*)/6 \approx 0.3660254$. Every term on the right is nonnegative whenever $\delta(G) \ge \theta n$.
+
+\subsection{Arbitrary Regular Joins (Theorem~\ref{thm:joins}(1))}\label{sec:reg-joins}
+
+\begin{proof}[Proof of Theorem~\ref{thm:joins}(1)]
+Necessity follows from the DHLP~\cite{DHLP2025} (Lemma~4.2) family of regular joins of three bipartite circulant graphs $H_1 + H_2 + H_3$ ($H_1 = H_2$ of order $2M$, $H_3$ of order $2aM$ with $a \to \sqrt{3} - 1$), each regular and triangle-free with internal degree at most half its order, whose normalized pairing under \eqref{eq:occ} ($X = V(H_1), k = 1$) is strictly negative at degree fraction approaching $\theta$.
+
+For sufficiency, let $G = H_1 + \cdots + H_k$ where each $H_i$ is $k_i$-regular on $n_i > 0$ vertices with $2 k_i \le n_i$ and $\delta(G) \ge \theta n$. Allow $K_4$-occupancy profiles $(t_1, \dots, t_k)$ with $t_i \in \{0, 1, 2\}$, $\sum_i t_i = 4$, and $t_i \le 1$ whenever $k_i = 0$. Any nonnegative profile vector reproducing the aggregate internal edge masses $b_i = \frac{n_i k_i}{2 n^2}$ and cross masses $x_i x_j = \frac{n_i n_j}{n^2}$ lifts directly to a fractional $K_4$-decomposition of $G$ by selecting independently across pieces a uniformly random internal edge when $t_i = 2$ and a uniformly random vertex when $t_i = 1$: regularity guarantees that every vertex in $H_i$ has inclusion probability $t_i / n_i$ and every edge in $H_i$ has equal weight.
+
+Rescale vertex masses by $d_* n$ and edge masses by $(d_* n)^2$. The rescaled total mass is $R = 1/d_* = (5 + 3\sqrt{3})/2$, every piece satisfies $0 \le x_i \le 2$ (from $n_i - d_* n \le k_i \le n_i/2$), and
+\[
+\max\!\left\{0,\; \frac{x_i(x_i - 1)}{2}\right\} \;\le\; b_i \;\le\; \frac{x_i^2}{4}.
+\]
+Because the cross demands $x_i x_j$ are independent of $b_i$, convexity of the feasible cone reduces the problem to independent endpoint choices for every $b_i$. At the upper endpoint $b_i = x_i^2 / 4$, splitting piece $i$ into two independent pieces of size $x_i / 2$ joined completely preserves all demands upon collapsing profiles. At the lower endpoint, pieces with $x_i \le 1$ are independent ($b_i = 0$), while pieces with $x_i > 1$ have $b_i = x_i(x_i - 1)/2$.
+
+Suppose for contradiction that some such endpoint system lies outside the profile cone, and fix a Farkas separator $w$ retaining all formal clique inequalities. Minimize the pairing over the independent piece sizes in $[0, 1]$ holding their sum fixed, and among minimizers minimize the number of interior sizes in $(0, 1)$. Along any two-coordinate transfer line between interior independent pieces $i, j$, the quadratic coefficient is $-w_{ij}$; hence $w_{ij} < 0$ for every pair of interior independent pieces (otherwise an endpoint achieves at most the same pairing). There can be at most three interior independent pieces, since four distinct independent labels form a permitted $(1,1,1,1)$ column of nonnegative price sum. Delete zero pieces, move size-$1$ independent pieces into the doubled-allowed group with $b_i = 0$ (which cannot repair infeasibility because doubled profiles there carry zero weight), and pad the remaining independent group by zeros to size $3$.
+
+Writing the $m$ doubled-allowed sizes as $1 + y_i$ ($y_i \in [0, 1]$) and the three independent sizes as $y_{m+1}, y_{m+2}, y_{m+3} \in [0, 1]$, the sum constraint $m \le R \le 2m + 3$ forces $m \in \{2, 3, 4, 5\}$ and $\sum_{i=1}^{m+3} y_i = S_m := R - m$. Let $x_i(y) = y_i + \one_{i \le m}$, and denote by $\mathcal{C}_m$ the profile cone. We must verify that the quadratic demand vector $b(y)$ (entries $x_i(y) x_j(y)$ across and $x_i(y) y_i / 2$ internally for $i \le m$) lies in $\mathcal{C}_m$ throughout $[0, 1]^{m+3} \cap \{\sum y_i = S_m\}$.
+
+Introduce the symmetric bi-affine polarization $B(y, z)$ with cross entries $\frac{1}{2}(x_i(y)x_j(z) + x_j(y)x_i(z))$ and internal entries $\frac{1}{4}(x_i(y)z_i + x_i(z)y_i)$ ($i \le m$), so $B(y, y) = b(y)$ and $b(\sum \lambda_p y^{(p)}) = \sum_{p, q} \lambda_p \lambda_q B(y^{(p)}, y^{(q)})$. Split each of the first $m$ intervals $[0, 1]$ at $\sqrt{3}/2$ (so the cut minimizer $x_*/d_* = 1 + \sqrt{3}/2$ is an endpoint) and quotient by permutations within the two groups. Every vertex of a box intersected with $\sum y_i = S_m$ has at most one coordinate strictly inside its interval bounds. A finite polarization DAG certifies every cell in exact $\Q(\sqrt{3})$ arithmetic:
+\begin{itemize}[nosep]
+\item \emph{Empty leaf:} the sum of lower bounds exceeds $S_m$ or the sum of upper bounds is below $S_m$.
+\item \emph{All-pairs leaf:} $4 B(u, v) \in \mathcal{C}_m$ for every pair of cell vertices $(u, v)$, certified by an explicit nonnegative $\Q(\sqrt{3})$ support solution; bilinearity proves $b(y) \in \mathcal{C}_m$ throughout the cell.
+\item \emph{Star-cone node:} for a chosen center $z$ (a cell vertex or barycenter), $4 B(z, z) \in \mathcal{C}_m$ and $4 B(z, v) \in \mathcal{C}_m$ for every cell vertex $v$, and every proper face not containing $z$ is certified recursively; expanding $b((1 - t)z + t y')$ along rays from $z$ to those faces proves the cell.
+\item \emph{Bisection node:} split one coordinate interval at its midpoint and certify both subcells.
+\end{itemize}
+Table~\ref{tab:join-dag} records the stored solver-free DAG statistics across $m = 2, 3, 4, 5$ (916 exact $\Q(\sqrt{3})$ witness solves and 399 DAG cells total, verified independently in both Python and the Lean~4 kernel). Every cell passes, yielding a contradiction and completing Theorem~\ref{thm:joins}(1).
+\end{proof}
+
+\begin{table}[htbp]
+\centering
+\caption{Exact solver-free $\Q(\sqrt{3})$ polarization DAG statistics for Theorem~\ref{thm:joins}(1) stored in \nolinkurl{certs/theorem2_regular_join_cert.json} and verified in both Python and Lean~4.37.0.}
+\label{tab:join-dag}
+\footnotesize
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+$m$ & Rows $\times$ cols & Exact $\Q(\sqrt{3})$ solves & Bisections & Star-cone steps & All-pairs leaves & Empty cells \\
+\midrule
+2 & $12 \times 18$ & 232 & 2 & 22 &  66 &  0 \\
+3 & $18 \times 48$ & 499 & 5 & 74 & 129 & 16 \\
+4 & $25 \times 101$ & 180 & 7 & 14 &  46 & 12 \\
+5 & $33 \times 185$ &   5 & 0 &  0 &   1 &  5 \\
+\midrule
+Total & -- & 916 & 14 & 110 & 242 & 33 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Irregular Three-Part Triangle-Free Joins (Theorem~\ref{thm:joins}(2))}\label{sec:irreg-joins}
+
+\begin{proof}[Proof of Theorem~\ref{thm:joins}(2)]
+Let $G = H_1 + H_2 + H_3$ where each $H_i$ is nonempty and triangle-free (not necessarily regular) and $\delta(G) \ge \theta n$. Put $x_i = |V(H_i)|/n$, $b_i = e(H_i)/n^2$, and for $v \in V(H_i)$ write $d_v = \deg_{H_i}(v)/n$ for its normalized internal degree. By triangle-freeness, every edge $uv \in E(H_i)$ satisfies $d_u + d_v \le x_i$; summing over edges and applying Cauchy--Schwarz gives $b_i \le x_i^2 / 4$. Together with $d_v \ge x_i - d_*$, this implies $b_i \ge x_i(x_i - d_*)/2$, hence $x_i \le 2 d_*$ and $x_i = 1 - x_j - x_k \ge 1 - 4 d_* > d_*$. Consequently every vertex $v \in V(H_i)$ has at least one internal neighbor $u$, so $d_u \ge x_i - d_*$ forces $d_v \le x_i - d_u \le d_*$, and $b_i > 0$.
+
+Define $T = (\sum_i b_i + \sum_{i < j} x_i x_j)/6$, $P_i = T + (b_i - x_i(1 - x_i))/3$, and $Y_i = b_i - P_j - P_k$ for distinct $\{i, j, k\} = \{1, 2, 3\}$. Since $6 P_i = 3 b_i + b_j + b_k + x_j x_k - x_i(1 - x_i)$, the cut identity \eqref{eq:cut-id} guarantees $P_i \ge 0$ at $d_*$. For $v \in V(H_i)$ put $\tau_v = d_v / b_i$ (so $\frac{1}{n}\sum_{v \in V(H_i)} \tau_v = 2$) and $s_v = (1 - x_i - 2 d_v)/3$. Define the degree-adjusted singleton density (when part $j$ is doubled) and cross-pair density (when part $k$ is doubled):
+\begin{align}
+X_{ji}(v) &\;=\; x_j - \frac{1 - x_i + d_v}{3} - (P_k - P_j)\tau_v, \label{eq:irreg-X} \\
+Z_k(v, w) &\;=\; 1 - P_k \tau_v \tau_w - \tau_v X_{ij}(w) - \tau_w X_{ji}(v) \qquad (v \in V(H_i),\; w \in V(H_j)). \label{eq:irreg-Z}
+\end{align}
+Direct summation verifies $X_{ji}(v) + X_{ki}(v) = s_v$, $\frac{1}{n}\sum_{v \in V(H_i)} X_{ji}(v) = Y_j$, $\frac{1}{n}\sum_{w \in V(H_j)} Z_k(v, w) = X_{ki}(v)$, and $\frac{1}{n^2}\sum_{v, w} Z_k(v, w) = Y_k$.
+
+To prove $X_{ji}(v) > 0$ and $Z_k(v, w) > 0$ (and hence $Y_k > 0$), enlarge $d_*$ slightly to the rational $d_1 = 19616/100000 = 613/3125 > d_*$. For $(x_i, x_j, x_k) = (x, y, z)$, $(b_i, b_j, b_k) = (b, c, e)$, and $(d_v, d_w) = (d_u, d_w)$, clear denominators by setting
+\begin{align*}
+U &= b\bigl(y - (1 - x + d_u)/3\bigr) - d_u(P_k - P_j), &
+V &= c\bigl(x - (1 - y + d_w)/3\bigr) - d_w(P_k - P_i), \\
+W &= bc - d_u d_w P_k - d_u V - d_w U, &&
+\end{align*}
+so $U = b X_{ji}(v)$, $V = c X_{ij}(w)$, and $W = bc Z_k(v, w)$. Because $U, V, W$ are multi-affine in $(b, c, e, d_u, d_w)$, it suffices to certify positivity on the $2^5 = 32$ box corners where each edge mass takes $a(a - d_1)/2$ or $a^2/4$ and each degree takes $a - d_1$ or $d_1$. Reparameterizing the triangle $\{x, y, z \le 2 d_1,\, x + y + z = 1\}$ by $(x, y, z) = 2 d_1(1, 1, 1) - (6 d_1 - 1)(h_1, h_2, h_3)$ ($h_i \ge 0$, $\sum h_i = 1$) gives degree-$4$ trivariate polynomials whose $15$ Bernstein coefficients on each of the $32$ corners ($480$ coefficients per polynomial) are strictly positive, with exact rational minima $825{,}098 / 6{,}103{,}515{,}625$ for $U$ and $252{,}892{,}537 / 19{,}073{,}486{,}328{,}125$ for $W$ ($V$ follows by symmetry), verified in both Python and the Lean~4 kernel.
+
+Finally, assign weight $P_k n^2 / (e(H_i) e(H_j))$ to every $(2, 2, 0)$ $K_4$ omitting part $k$, and weight $Z_k(v, w) / e(H_k)$ to every $(2, 1, 1)$ $K_4$ using $v \in V(H_i)$, $w \in V(H_j)$, and an edge of $H_k$. Every weight is nonnegative; every internal edge in $H_k$ receives load $(P_i + P_j + Y_k)/b_k = 1$, and every cross edge $vw$ ($v \in V(H_i), w \in V(H_j)$) receives load $P_k \tau_v \tau_w + \tau_v X_{ij}(w) + \tau_w X_{ji}(v) + Z_k(v, w) = 1$ by \eqref{eq:irreg-Z}.
+\end{proof}
+
+\FloatBarrier
+\section{Farkas Dual Obstructions and Five-Vertex Flag-SDP Certificates}\label{app:dual}
+
+\begin{theorem}[Farkas Dual Obstructions at $6 - 3\sqrt{3}$ and $0.8038$]\label{thm:dual-obstructions}
+Let $G = (V, E)$ be a nonempty finite simple graph on $n = |V|$ vertices.
+\begin{enumerate}[label=(\arabic*),nosep]
+\item \emph{Complete-join cut exclusion (conditional on $\delta_{K_3}^* \le 3/4$):} assume $\delta_{K_3}^* \le 3/4$ (\cite{DelcourtPostle2026}, Theorem~1.4 and Remark~3.18). If $G = H_1 + H_2$ is the complete join of two nonempty graphs with $\delta(G) \ge \theta n$, then no symmetric $K_4$-nonnegative edge pricing $p : V \times V \to \R$ that is constant and strictly negative across the cut $V(H_1) \times V(H_2)$ (with arbitrary real prices inside $H_1$ and $H_2$) can satisfy $\sum_{uv \in E(G)} p(uv) < 0$.
+\item \emph{Five-vertex flag inequality and bounded-ratio exclusion (self-contained):} unconditionally, if $\delta(G) \ge 0.8038\,n$ and $F \subseteq E(G)$ is any edge subset such that every $K_4$ of $G$ contains at most $k \in \{1, 2, 3, 4, 5\}$ edges of $F$, then
+\begin{equation}\label{eq:flag-ineq}
+k \cdot \frac{2 e(G)}{n^2} - 6 \cdot \frac{2 |F|}{n^2} \;\ge\; \varepsilon_k,
+\qquad (\varepsilon_1, \dots, \varepsilon_5) = (0.030,\, 0.060,\, 0.032,\, 0.080,\, 0.017).
+\end{equation}
+Consequently, at $\delta(G) \ge 0.8038\,n$, no symmetric $K_4$-nonnegative edge pricing $p$ taking values in $[-A, -a] \cup [b, B]$ ($0 < a \le A$, $0 < b \le B$) with $(A/a)(B/b) \le 1.02$ (and in particular no two-price assignment $p(uv) \in \{-a, b\}$) can separate $G$ (i.e., satisfy $\sum_{uv \in E(G)} p(uv) < 0$).
+\end{enumerate}
+\end{theorem}
+
+\subsection{Complete-Join Cut Exclusion (Theorem~\ref{thm:dual-obstructions}(1))}\label{sec:cut-exclusion}
+
+\begin{proof}[Proof of Theorem~\ref{thm:dual-obstructions}(1)]
+Assume $\delta_{K_3}^* \le 3/4$ (Theorem~1.4 of~\cite{DelcourtPostle2026}), and let $G = H_1 + H_2$ have $\delta(G) \ge \theta n$ with $V_1 = V(H_1)$ and $V_2 = V(H_2)$ nonempty ($x = |V_1|/n$, $y = |V_2|/n$, $x + y = 1$). Rescaling $p$ by a positive constant, assume $p(uv) = -1$ for every cross edge $u \in V_1, v \in V_2$.
+
+First suppose $H_1$ has no edges. Then $x \le d_*$, so $y = 1 - x \ge 1 - d_* > 4 d_*$, meaning $H_2$ has minimum degree at least $(y - d_*)n \ge \frac{3}{4} |V_2|$. By $\delta_{K_3}^* \le 3/4$, $H_2$ admits a fractional $K_3$-decomposition. Every triangle in $H_2$ extends across the cut to a $K_4$ in $G$, so its three edge prices sum to at least $3$; summing against the triangle decomposition shows $\frac{1}{n^2}\sum_{e \in E(H_2)} p(e) \ge b_Y$. By \eqref{eq:cut-id} with $b_X = 0$ and $c = xy$, $b_Y - xy \ge 0$, so the total pairing is nonnegative. The case $E(H_2) = \emptyset$ is symmetric.
+
+Now suppose both $H_1$ and $H_2$ contain edges, and let $p_1 = \min_{e \in E(H_1)} p(e)$, $p_2 = \min_{e \in E(H_2)} p(e)$. Every $(2, 2)$ $K_4$ gives $p_1 + p_2 \ge 4$. If $p_1 \ge 1$ and $p_2 \ge 1$, then $(p_1, p_2)$ coordinatewise dominates a convex combination of $(3, 1)$ and $(1, 3)$, so \eqref{eq:cut-id} and its $(X \leftrightarrow Y)$ reflection give $\frac{1}{n^2}\sum_{e \in E(G)} p(e) \ge p_1 b_X + p_2 b_Y - xy \ge 0$.
+
+Otherwise, swapping $H_1$ and $H_2$ if needed, write $p_2 = 1 - t$ with $t > 0$, so $p_1 \ge 3 + t$. Let $L$ be the maximum mass (divided by $n^2$) of a fractional triangle packing in $H_2$. Because every triangle of $H_2$ has price sum at least $3$, decomposing each edge weight as $p(e) = (1 - t) + (p(e) - (1 - t))$ gives
+\[
+\frac{1}{n^2}\sum_{e \in E(G)} p(e) \;\ge\; (3 + t) b_X + (1 - t) b_Y + 3 t L - xy \;=\; (3 b_X + b_Y - xy) + t(b_X - b_Y + 3 L).
+\]
+Since $3 b_X + b_Y - xy \ge 0$ by \eqref{eq:cut-id}, it suffices to prove $b_X - b_Y + 3 L \ge 0$:
+\begin{itemize}[nosep]
+\item If $y \ge 4 d_*$, then $\delta(H_2) \ge \frac{3}{4}|V_2|$ gives a full fractional triangle decomposition ($3 L = b_Y$), so $b_X - b_Y + 3 L = b_X \ge 0$.
+\item If $2 d_* \le y < 4 d_*$, then $H_2$ has relative minimum degree at least $c_Y = 1 - d_*/y \in [1/2, 3/4)$. By Remark~3.18 of~\cite{DelcourtPostle2026} (which derives Theorem~3.17 directly from Theorem~1.4 alone by adjoining a small vertex clique / half-edge blowup, formalized completely in Lean~4 from \texttt{UnweightedThreshold 3 (1/4)} alone), $H_2$ admits a fractional triangle packing of mass $L$ satisfying $3 L \ge b_Y - (3/4 - c_Y) y^2 = b_Y + y^2/4 - d_* y$. Using $d_*^2 + 10 d_* = 2$,
+\[
+b_X - b_Y + 3 L \;\ge\; \frac{x(x - d_*)}{2} + \frac{y^2}{4} - d_* y \;=\; \frac{3}{4}\!\left(x - \frac{1 - d_*}{3}\right)^2 \;\ge\; 0.
+\]
+\item If $y < 2 d_*$, then $x = 1 - y > 1 - 2 d_*$, whence $b_X \ge \frac{x(x - d_*)}{2} > \frac{y^2}{2} \ge b_Y$ and even $L = 0$ suffices. \qedhere
+\end{itemize}
+\end{proof}
+
+\subsection{Five-Vertex Integer Flag-SDP Inequality and Two-Price Exclusion (Theorem~\ref{thm:dual-obstructions}(2))}\label{sec:flag-sdp}
+
+\begin{proof}[Proof of Theorem~\ref{thm:dual-obstructions}(2)]
+Sample five vertices $(v_0, v_1, v_2, v_3, v_4) \in V^5$ independently and uniformly \emph{with replacement}. Color each of the $10$ unordered index pairs $\{a, b\} \subset \{0, 1, 2, 3, 4\}$ by $0$ if $v_a v_b \notin E(G)$ (including repeated vertices $v_a = v_b$), $1$ if $v_a v_b \in E(G) \setminus F$, and $2$ if $v_a v_b \in F$. Every $4$-face whose six pairs are all nonzero necessarily consists of four distinct vertices forming a $K_4$ of $G$, so under our hypothesis no $4$-face with nonzero pairs can have more than $k$ pairs of color $2$.
+
+The symmetric group $S_5$ partitions the $3^{10} = 59{,}049$ colored patterns into exactly $792$ orbits (verified by Orbit--Stabilizer in both Python and the Lean~4 kernel). For each allowed orbit $g$, let $p_g = k \cdot (\#\text{nonzero pairs}) - 6 \cdot (\#\text{color-}2\text{ pairs})$; by exchangeability, $\mathbb{E}[p] = 10\bigl(k \frac{2 e(G)}{n^2} - 6 \frac{2 |F|}{n^2}\bigr)$. Construct integer nonnegative-expectation test rows $L$ summed over all $120$ permutations $\pi \in S_5$ (with no division by $120$):
+\begin{itemize}[nosep]
+\item \emph{Minimum-degree rows:} for each labeled $4$-vertex pattern on $(0, 1, 2, 3)$, multiply its indicator by $981 - 5000 \cdot \one_{\{04 \text{ has color } 0\}}$. Conditional on $(v_0, v_1, v_2, v_3)$, $\mathbb{P}(v_0 v_4 \notin E(G)) \le 1 - 0.8038 = 0.1962 = 981/5000$, so every such row has nonnegative expectation.
+\item \emph{Positive semidefinite flag rows:} for $(r_0, t_0) \in \{(1, 1), (2, 1), (1, 2), (3, 1)\}$, fix the color pattern on the first $r_0$ root positions and record the induced flag types $a, b$ on two disjoint $t_0$-tuples of non-root positions. For any integer vector $y$, the indicator of the root pattern times $y_a y_b$ has conditional expectation $(\mathbb{E}[y_a \mid \text{roots}])^2 \ge 0$ because the two $t_0$-tuples are i.i.d.\ given the roots (requiring neither distinctness nor any $o(1)$ error).
+\end{itemize}
+Stored in \nolinkurl{certs/theorem4_flag_sdp_certs.json} are sparse nonnegative integer multiplier tables $a \ge 0$ and integer PSD vectors $y$ for each $k \in \{1, 2, 3, 4, 5\}$ satisfying the exact componentwise integer inequality
+\begin{equation}\label{eq:flag-int-cert}
+10^{14} p_g - (a^\top L)_g \;\ge\; 10^{15} \varepsilon_k
+\end{equation}
+on every allowed orbit $g$ (Table~\ref{tab:flag-certs}). Taking expectations over the $5$-vertex sample and dividing by $10^{15}$ proves \eqref{eq:flag-ineq} with zero floating-point rounding and zero asymptotic error.
+
+\begin{table}[htbp]
+\centering
+\caption{Stored solver-free integer $5$-vertex Flag-SDP certificates (\nolinkurl{certs/theorem4_flag_sdp_certs.json}), verified in both Python and the Lean~4.37.0 kernel for $k = 1, \dots, 5$.}
+\label{tab:flag-certs}
+\small
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+$k$ & Allowed orbits & Active deg rows & Active PSD rows & Target $10^{15}\varepsilon_k$ & Min integer margin \\
+\midrule
+1 & 565 & 108 &  3 & $30 \times 10^{12}$ & $31{,}151{,}994{,}815{,}796$ \\
+2 & 611 &  94 & 13 & $60 \times 10^{12}$ & $60{,}273{,}906{,}451{,}216$ \\
+3 & 684 &  88 & 35 & $32 \times 10^{12}$ & $32{,}754{,}986{,}180{,}160$ \\
+4 & 744 &  99 & 27 & $80 \times 10^{12}$ & $80{,}882{,}554{,}977{,}004$ \\
+5 & 777 &  47 & 11 & $17 \times 10^{12}$ & $17{,}746{,}553{,}838{,}932$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Now let $p$ be a symmetric $K_4$-nonnegative edge pricing taking values in $[-A, -a] \cup [b, B]$ with $(A/a)(B/b) \le 1.02 = 51/50$, and let $F = \{uv \in E(G) : p(uv) < 0\}$. If $F = \emptyset$ then $\sum_{e \in E(G)} p(e) \ge 0$ immediately. Otherwise, because $\delta(G) \ge 0.8038\,n > \frac{2}{3} n$, every edge extends to a $K_4$ by intersecting neighborhoods twice; hence the maximum number $k$ of edges of $F$ in any $K_4$ satisfies $1 \le k \le 5$ ($k = 6$ would violate $K_4$-nonnegativity since $-6a < 0$). A maximizing $K_4$ gives $k a \le (6 - k) B$, while \eqref{eq:flag-ineq} and $2 e(G) / n^2 \le 1$ imply $6 |F| \le (k - \varepsilon_k) e(G)$. Strict separation $(e(G) - |F|) b - |F| A < 0$ would therefore require
+\[
+\frac{A}{a}\frac{B}{b} \;>\; \frac{k(6 - k + \varepsilon_k)}{(6 - k)(k - \varepsilon_k)} \;>\; 1.02
+\]
+for every $k \in \{1, 2, 3, 4, 5\}$ (the five fractions equal $1.0369, 1.0468, 1.0216, 1.0620, 1.0207$, all strictly above $1.02$), a contradiction. Setting $A = a$ and $B = b$ rules out all two-price separators.
+\end{proof}
+
+\begin{remark}[Limitation of Direct Proportional $K_4$ Discharging]
+Unlike the triangle discharging rule of Theorem~\ref{thm:tri-base}, direct proportional $K_4$ discharging (splitting each negative edge's demand among the positive edges of an incident $K_4$ proportionally to their prices) already underpays on a decomposable three-block join at $\delta/n = 0.8039$: on balanced bipartite circulants of orders $(3660, 3660, 2680)$ with internal degrees $(1699, 1699, 719)$ and cut prices $(3, 1, -1)$, the exact proportional receipt on cross edges between the two large blocks is $\frac{288{,}905{,}626{,}732{,}383{,}887}{289{,}626{,}808{,}558{,}237{,}020} \approx 0.997510 < 1$. Closing the remaining unrestricted gap $[\theta,\, 0.863500]$ therefore requires genuinely nonlocal charging or multiclass structural arguments beyond two-price or naive proportional discharging.
+\end{remark}
+
+{\raggedright
+\begin{thebibliography}{15}
+
+\bibitem{DHLP2025}
+M.~Delcourt, T.~Henderson, L.~Postle, and R.~Yuster,
+\emph{New bounds on fractional clique decompositions},
+preprint, \texttt{arXiv:2508.20819} (2025; revised March 2026).
+
+\bibitem{DelcourtPostle2026}
+M.~Delcourt and L.~Postle,
+\emph{Fractional triangle decompositions in graphs of minimum degree $3n/4$},
+preprint, \texttt{arXiv:2606.11178} (2026).
+
+\bibitem{FengLiuYu2026}
+Y.~Feng, H.~Liu, and Z.~Yu,
+\emph{Fractional clique decompositions of dense partite graphs},
+preprint, \texttt{arXiv:2604.25206} (2026).
+
+\bibitem{GKLMO2016}
+S.~Glock, D.~K\"uhn, A.~Lo, R.~Montgomery, and D.~Osthus,
+\emph{The existence of designs via iterative absorption: hypergraph $F$-designs for arbitrary $F$},
+Mem.\ Amer.\ Math.\ Soc.\ (preprint \texttt{arXiv:1603.04724}).
+
+\bibitem{HeMa2026}
+Z.~He and J.~Ma,
+\emph{Sharp fractional clique packings in clique-free graphs},
+preprint, \texttt{arXiv:2611.41062} (November 2026).
+
+\bibitem{LongbrakeSimkinYepremyanZheng2026}
+S.~Longbrake, M.~Simkin, L.~Yepremyan, and Z.~Zheng,
+\emph{Fractional clique decompositions of dense multipartite graphs},
+preprint, \texttt{arXiv:2611.08432} (2026).
+
+\bibitem{Montgomery2017}
+R.~Montgomery,
+\emph{Fractional clique decompositions of dense graphs},
+Random Structures Algorithms \textbf{54} (2019), 779--796 (\texttt{arXiv:1711.03382}).
+
+\bibitem{Tran2026}
+T.~Tran,
+\emph{Fractional clique decompositions under random thinning},
+preprint, \texttt{arXiv:2610.00924} (October 2026).
+
+\bibitem{TraversoGianini2026a}
+L.~Traverso Gianini,
+\emph{Formalization of Delcourt--Postle fractional triangle decompositions, Part~I},
+Zenodo record \texttt{23428173} (2026).
+
+\bibitem{TraversoGianini2026b}
+L.~Traverso Gianini,
+\emph{Formalization of Delcourt--Postle fractional triangle decompositions, Part~II},
+Zenodo record \texttt{23502224} (2026).
+
+\bibitem{ZhangGe2025}
+Y.~Zhang and G.~Ge,
+\emph{Fractional $K_4$-decompositions of dense graphs},
+preprint, \texttt{arXiv:2510.07783} (2025).
+
+\bibitem{TriPartite2026}
+J.~Allsop, C.~Bowtell, T.~Lesgourgues, and K.~Petrova,
+\emph{Improved bounds on completion of partial Latin squares},
+preprint, \texttt{arXiv:2609.37877} (2026).
+
+\bibitem{TriComplex2026}
+M.~Delcourt, T.~Lesgourgues, and L.~Postle,
+\emph{Triangle decompositions of two-dimensional simplicial complexes},
+preprint, \texttt{arXiv:2611.28360} (2026).
+
+\end{thebibliography}
+}
+
+\end{document}

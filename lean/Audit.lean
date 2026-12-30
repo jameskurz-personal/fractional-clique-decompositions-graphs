@@ -1,0 +1,628 @@
+module
+
+public import FractionalCliqueDecomp
+public import PalomarSolution
+
+/-!
+# Axiom and Signature Audit for `FractionalCliqueDecomp` and `PalomarFractionalCliqueDecomp`
+
+Author: James Kurz (james.kurz@gmail.com, ORCID: 0009-0005-1784-7675), Independent Researcher.
+
+Verifies exact type signatures and axiom dependencies for all 260 public theorems and lemmas across
+the 16 end-to-end modules of `FractionalCliqueDecomp` together with all 31 Palomar-packaged
+flagship twins in `PalomarFractionalCliqueDecomp` (291 audited declarations total). Every
+declaration must depend strictly on `[propext, Classical.choice, Quot.sound]` with zero `sorry`,
+zero `native_decide`, zero custom axioms, and zero warnings.
+-/
+
+-- Module 1: Basic (18 declarations)
+#check @FractionalCliqueDecomp.hasFractionalCliqueDecomp_of_equiv
+#print axioms FractionalCliqueDecomp.hasFractionalCliqueDecomp_of_equiv
+#check @FractionalCliqueDecomp.hasFractionalCliqueDecomp_of_unweightedThreshold
+#print axioms FractionalCliqueDecomp.hasFractionalCliqueDecomp_of_unweightedThreshold
+#check @FractionalCliqueDecomp.P_prop_mono
+#print axioms FractionalCliqueDecomp.P_prop_mono
+#check @FractionalCliqueDecomp.hasWeightedDecomp_of_equiv
+#print axioms FractionalCliqueDecomp.hasWeightedDecomp_of_equiv
+#check @FractionalCliqueDecomp.hasWeightedDecomp_of_P_prop
+#print axioms FractionalCliqueDecomp.hasWeightedDecomp_of_P_prop
+#check @FractionalCliqueDecomp.hasFractionalCliqueDecomp_of_P_prop
+#print axioms FractionalCliqueDecomp.hasFractionalCliqueDecomp_of_P_prop
+#check @FractionalCliqueDecomp.farkas_not_hasWeightedDecomp
+#print axioms FractionalCliqueDecomp.farkas_not_hasWeightedDecomp
+#check @FractionalCliqueDecomp.farkas_not_hasFractionalCliqueDecomp
+#print axioms FractionalCliqueDecomp.farkas_not_hasFractionalCliqueDecomp
+#check @FractionalCliqueDecomp.sum_cliqueVec
+#print axioms FractionalCliqueDecomp.sum_cliqueVec
+#check @FractionalCliqueDecomp.exists_conic_decomp_or_farkas
+#print axioms FractionalCliqueDecomp.exists_conic_decomp_or_farkas
+#check @FractionalCliqueDecomp.exists_weightedDecomp_or_farkas
+#print axioms FractionalCliqueDecomp.exists_weightedDecomp_or_farkas
+#check @FractionalCliqueDecomp.exists_unweightedDecomp_or_farkas
+#print axioms FractionalCliqueDecomp.exists_unweightedDecomp_or_farkas
+#check @FractionalCliqueDecomp.card_fin_mul_mod_lt
+#print axioms FractionalCliqueDecomp.card_fin_mul_mod_lt
+#check @FractionalCliqueDecomp.hasWeightedDecomp_of_rational_blowup
+#print axioms FractionalCliqueDecomp.hasWeightedDecomp_of_rational_blowup
+#check @FractionalCliqueDecomp.exists_rat_approx_pos
+#print axioms FractionalCliqueDecomp.exists_rat_approx_pos
+#check @FractionalCliqueDecomp.exists_rat_approx_Ioc
+#print axioms FractionalCliqueDecomp.exists_rat_approx_Ioc
+#check @FractionalCliqueDecomp.hasWeightedDecomp_of_unweighted_strict
+#print axioms FractionalCliqueDecomp.hasWeightedDecomp_of_unweighted_strict
+#check @FractionalCliqueDecomp.P_prop_of_unweighted
+#print axioms FractionalCliqueDecomp.P_prop_of_unweighted
+
+-- Module 2: TriangleBase (10 declarations)
+#check @FractionalCliqueDecomp.B3_nonneg
+#print axioms FractionalCliqueDecomp.B3_nonneg
+#check @FractionalCliqueDecomp.B2_nonneg
+#print axioms FractionalCliqueDecomp.B2_nonneg
+#check @FractionalCliqueDecomp.triPoly_bernstein_eq
+#print axioms FractionalCliqueDecomp.triPoly_bernstein_eq
+#check @FractionalCliqueDecomp.triQuadTree_verified
+#print axioms FractionalCliqueDecomp.triQuadTree_verified
+#check @FractionalCliqueDecomp.triPoly_nonneg_of_checkLeaf
+#print axioms FractionalCliqueDecomp.triPoly_nonneg_of_checkLeaf
+#check @FractionalCliqueDecomp.triPoly_nonneg_of_checkQT
+#print axioms FractionalCliqueDecomp.triPoly_nonneg_of_checkQT
+#check @FractionalCliqueDecomp.triPoly_nonneg_on_domain
+#print axioms FractionalCliqueDecomp.triPoly_nonneg_on_domain
+#check @FractionalCliqueDecomp.triangle_margin_ge_two
+#print axioms FractionalCliqueDecomp.triangle_margin_ge_two
+#check @FractionalCliqueDecomp.unweighted_triangle_base_43_200
+#print axioms FractionalCliqueDecomp.unweighted_triangle_base_43_200
+#check @FractionalCliqueDecomp.self_contained_triangle_base
+#print axioms FractionalCliqueDecomp.self_contained_triangle_base
+
+-- Module 3: Sperner (16 declarations)
+#check @FractionalCliqueDecomp.inFace_mono
+#print axioms FractionalCliqueDecomp.inFace_mono
+#check @FractionalCliqueDecomp.inFace_vertex
+#print axioms FractionalCliqueDecomp.inFace_vertex
+#check @FractionalCliqueDecomp.inFace_avg
+#print axioms FractionalCliqueDecomp.inFace_avg
+#check @FractionalCliqueDecomp.card_filter_le_fin
+#print axioms FractionalCliqueDecomp.card_filter_le_fin
+#check @FractionalCliqueDecomp.inFace_barySub
+#print axioms FractionalCliqueDecomp.inFace_barySub
+#check @FractionalCliqueDecomp.inFace_simplexFace
+#print axioms FractionalCliqueDecomp.inFace_simplexFace
+#check @FractionalCliqueDecomp.face_barySub_swap
+#print axioms FractionalCliqueDecomp.face_barySub_swap
+#check @FractionalCliqueDecomp.face_barySub_last
+#print axioms FractionalCliqueDecomp.face_barySub_last
+#check @FractionalCliqueDecomp.sum_mod_two_eq_zero_of_involution
+#print axioms FractionalCliqueDecomp.sum_mod_two_eq_zero_of_involution
+#check @FractionalCliqueDecomp.single_simplex_doors_mod_two
+#print axioms FractionalCliqueDecomp.single_simplex_doors_mod_two
+#check @FractionalCliqueDecomp.panchroCount_mod_two
+#print axioms FractionalCliqueDecomp.panchroCount_mod_two
+#check @FractionalCliqueDecomp.panchroCount_eq_zero_of_missing_label
+#print axioms FractionalCliqueDecomp.panchroCount_eq_zero_of_missing_label
+#check @FractionalCliqueDecomp.sperner_barycentric_odd
+#print axioms FractionalCliqueDecomp.sperner_barycentric_odd
+#check @FractionalCliqueDecomp.barySub_diam_le
+#print axioms FractionalCliqueDecomp.barySub_diam_le
+#check @FractionalCliqueDecomp.exists_panchro_subsimplex
+#print axioms FractionalCliqueDecomp.exists_panchro_subsimplex
+#check @FractionalCliqueDecomp.simplex_approx_fixed_point
+#print axioms FractionalCliqueDecomp.simplex_approx_fixed_point
+
+-- Module 4: JointReweighting (25 declarations)
+#check @FractionalCliqueDecomp.motzkin_straus_support
+#print axioms FractionalCliqueDecomp.motzkin_straus_support
+#check @FractionalCliqueDecomp.exists_peeled_remainder
+#print axioms FractionalCliqueDecomp.exists_peeled_remainder
+#check @FractionalCliqueDecomp.subprob_concavity_frac
+#print axioms FractionalCliqueDecomp.subprob_concavity_frac
+#check @FractionalCliqueDecomp.repaired_row_convexity
+#print axioms FractionalCliqueDecomp.repaired_row_convexity
+#check @FractionalCliqueDecomp.jointC_identity
+#print axioms FractionalCliqueDecomp.jointC_identity
+#check @FractionalCliqueDecomp.joint_link_row_identity
+#print axioms FractionalCliqueDecomp.joint_link_row_identity
+#check @FractionalCliqueDecomp.jointMap_mem_polytope
+#print axioms FractionalCliqueDecomp.jointMap_mem_polytope
+#check @FractionalCliqueDecomp.lip_const
+#print axioms FractionalCliqueDecomp.lip_const
+#check @FractionalCliqueDecomp.lip_coord
+#print axioms FractionalCliqueDecomp.lip_coord
+#check @FractionalCliqueDecomp.lip_add
+#print axioms FractionalCliqueDecomp.lip_add
+#check @FractionalCliqueDecomp.lip_sub
+#print axioms FractionalCliqueDecomp.lip_sub
+#check @FractionalCliqueDecomp.lip_const_mul
+#print axioms FractionalCliqueDecomp.lip_const_mul
+#check @FractionalCliqueDecomp.lip_sum
+#print axioms FractionalCliqueDecomp.lip_sum
+#check @FractionalCliqueDecomp.lip_min_const
+#print axioms FractionalCliqueDecomp.lip_min_const
+#check @FractionalCliqueDecomp.lip_max_const
+#print axioms FractionalCliqueDecomp.lip_max_const
+#check @FractionalCliqueDecomp.lip_max
+#print axioms FractionalCliqueDecomp.lip_max
+#check @FractionalCliqueDecomp.lip_finset_sup'
+#print axioms FractionalCliqueDecomp.lip_finset_sup'
+#check @FractionalCliqueDecomp.lip_mul
+#print axioms FractionalCliqueDecomp.lip_mul
+#check @FractionalCliqueDecomp.lip_inv
+#print axioms FractionalCliqueDecomp.lip_inv
+#check @FractionalCliqueDecomp.lip_div
+#print axioms FractionalCliqueDecomp.lip_div
+#check @FractionalCliqueDecomp.lip_sqrt_ge_one
+#print axioms FractionalCliqueDecomp.lip_sqrt_ge_one
+#check @FractionalCliqueDecomp.lip_weaken
+#print axioms FractionalCliqueDecomp.lip_weaken
+#check @FractionalCliqueDecomp.exists_approx_fixed_point_jointMap
+#print axioms FractionalCliqueDecomp.exists_approx_fixed_point_jointMap
+#check @FractionalCliqueDecomp.cancellation_identity_exact
+#print axioms FractionalCliqueDecomp.cancellation_identity_exact
+#check @FractionalCliqueDecomp.step_transfer
+#print axioms FractionalCliqueDecomp.step_transfer
+
+-- Module 5: RegularK4 (11 declarations)
+#check @FractionalCliqueDecomp.reg_qstar_lt
+#print axioms FractionalCliqueDecomp.reg_qstar_lt
+#check @FractionalCliqueDecomp.reg_upper_lt_one_sub_qstar
+#print axioms FractionalCliqueDecomp.reg_upper_lt_one_sub_qstar
+#check @FractionalCliqueDecomp.reg_link_deficit_le_quarter
+#print axioms FractionalCliqueDecomp.reg_link_deficit_le_quarter
+#check @FractionalCliqueDecomp.reg_scale_pos
+#print axioms FractionalCliqueDecomp.reg_scale_pos
+#check @FractionalCliqueDecomp.reg_rhs_le_Hstar
+#print axioms FractionalCliqueDecomp.reg_rhs_le_Hstar
+#check @FractionalCliqueDecomp.regC_eq_common_neighbors
+#print axioms FractionalCliqueDecomp.regC_eq_common_neighbors
+#check @FractionalCliqueDecomp.regular_linear_system_solver
+#print axioms FractionalCliqueDecomp.regular_linear_system_solver
+#check @FractionalCliqueDecomp.regular_row_sum_bound
+#print axioms FractionalCliqueDecomp.regular_row_sum_bound
+#check @FractionalCliqueDecomp.regular_k4_weighted
+#print axioms FractionalCliqueDecomp.regular_k4_weighted
+#check @FractionalCliqueDecomp.conditional_deg_sq_k4_bound
+#print axioms FractionalCliqueDecomp.conditional_deg_sq_k4_bound
+#check @FractionalCliqueDecomp.conditional_regular_k4_bound
+#print axioms FractionalCliqueDecomp.conditional_regular_k4_bound
+
+-- Module 6: Obstructions (15 declarations)
+#check @FractionalCliqueDecomp.set_occupancy_obstruction
+#print axioms FractionalCliqueDecomp.set_occupancy_obstruction
+#check @FractionalCliqueDecomp.circulantGraph_degree
+#print axioms FractionalCliqueDecomp.circulantGraph_degree
+#check @FractionalCliqueDecomp.twoPartJoin_degree_inl
+#print axioms FractionalCliqueDecomp.twoPartJoin_degree_inl
+#check @FractionalCliqueDecomp.twoPartJoin_degree_inr
+#print axioms FractionalCliqueDecomp.twoPartJoin_degree_inr
+#check @FractionalCliqueDecomp.twoPartJoin_not_decomp
+#print axioms FractionalCliqueDecomp.twoPartJoin_not_decomp
+#check @FractionalCliqueDecomp.theorem_c_lower_bound
+#print axioms FractionalCliqueDecomp.theorem_c_lower_bound
+#check @FractionalCliqueDecomp.k5_explicit_witness_08404
+#print axioms FractionalCliqueDecomp.k5_explicit_witness_08404
+#check @FractionalCliqueDecomp.k5_lower_bound_beats_dhlp
+#print axioms FractionalCliqueDecomp.k5_lower_bound_beats_dhlp
+#check @FractionalCliqueDecomp.bipCircGraph_triangleFree
+#print axioms FractionalCliqueDecomp.bipCircGraph_triangleFree
+#check @FractionalCliqueDecomp.bipCircGraph_degree
+#print axioms FractionalCliqueDecomp.bipCircGraph_degree
+#check @FractionalCliqueDecomp.threePartJoin_degrees
+#print axioms FractionalCliqueDecomp.threePartJoin_degrees
+#check @FractionalCliqueDecomp.regular_triangleFree_two_mul_le
+#print axioms FractionalCliqueDecomp.regular_triangleFree_two_mul_le
+#check @FractionalCliqueDecomp.three_part_sufficiency
+#print axioms FractionalCliqueDecomp.three_part_sufficiency
+#check @FractionalCliqueDecomp.three_part_necessity
+#print axioms FractionalCliqueDecomp.three_part_necessity
+#check @FractionalCliqueDecomp.three_part_exact_threshold
+#print axioms FractionalCliqueDecomp.three_part_exact_threshold
+
+-- Module 7: MainTheorems (17 declarations)
+#check @FractionalCliqueDecomp.stepCert_of_rat
+#print axioms FractionalCliqueDecomp.stepCert_of_rat
+#check @FractionalCliqueDecomp.step_transfer_rat
+#print axioms FractionalCliqueDecomp.step_transfer_rat
+#check @FractionalCliqueDecomp.stepCert_of_tailCert
+#print axioms FractionalCliqueDecomp.stepCert_of_tailCert
+#check @FractionalCliqueDecomp.tail_induction
+#print axioms FractionalCliqueDecomp.tail_induction
+#check @FractionalCliqueDecomp.self_contained_P_prop_all_r
+#print axioms FractionalCliqueDecomp.self_contained_P_prop_all_r
+#check @FractionalCliqueDecomp.self_contained_k4_bound
+#print axioms FractionalCliqueDecomp.self_contained_k4_bound
+#check @FractionalCliqueDecomp.self_contained_delta_kr_bound
+#print axioms FractionalCliqueDecomp.self_contained_delta_kr_bound
+#check @FractionalCliqueDecomp.self_contained_shifted_tail_bound
+#print axioms FractionalCliqueDecomp.self_contained_shifted_tail_bound
+#check @FractionalCliqueDecomp.c0_const_eq
+#print axioms FractionalCliqueDecomp.c0_const_eq
+#check @FractionalCliqueDecomp.c0_const_bounds
+#print axioms FractionalCliqueDecomp.c0_const_bounds
+#check @FractionalCliqueDecomp.asymptotic_c0_bound
+#print axioms FractionalCliqueDecomp.asymptotic_c0_bound
+#check @FractionalCliqueDecomp.conditional_P_prop_all_r
+#print axioms FractionalCliqueDecomp.conditional_P_prop_all_r
+#check @FractionalCliqueDecomp.conditional_k4_bound
+#print axioms FractionalCliqueDecomp.conditional_k4_bound
+#check @FractionalCliqueDecomp.conditional_delta_kr_bound
+#print axioms FractionalCliqueDecomp.conditional_delta_kr_bound
+#check @FractionalCliqueDecomp.conditional_regular_k4_bound_unweighted
+#print axioms FractionalCliqueDecomp.conditional_regular_k4_bound_unweighted
+#check @FractionalCliqueDecomp.conditional_deg_sq_k4_bound_unweighted
+#print axioms FractionalCliqueDecomp.conditional_deg_sq_k4_bound_unweighted
+#check @FractionalCliqueDecomp.conditional_delcourt_postle_bounds
+#print axioms FractionalCliqueDecomp.conditional_delcourt_postle_bounds
+
+-- Module 8: JointCoupled (11 declarations)
+#check @FractionalCliqueDecomp.reciprocal_slack_bound
+#print axioms FractionalCliqueDecomp.reciprocal_slack_bound
+#check @FractionalCliqueDecomp.exists_peeled_remainder_reciprocal
+#print axioms FractionalCliqueDecomp.exists_peeled_remainder_reciprocal
+#check @FractionalCliqueDecomp.exists_exact_fixed_point_simplex
+#print axioms FractionalCliqueDecomp.exists_exact_fixed_point_simplex
+#check @FractionalCliqueDecomp.cubic_bernstein_pos
+#print axioms FractionalCliqueDecomp.cubic_bernstein_pos
+#check @FractionalCliqueDecomp.quad_bernstein_ge
+#print axioms FractionalCliqueDecomp.quad_bernstein_ge
+#check @FractionalCliqueDecomp.slicePoly_pos_of_checkCubicDirect
+#print axioms FractionalCliqueDecomp.slicePoly_pos_of_checkCubicDirect
+#check @FractionalCliqueDecomp.slicePoly_pos_of_checkCubicRat
+#print axioms FractionalCliqueDecomp.slicePoly_pos_of_checkCubicRat
+#check @FractionalCliqueDecomp.slice_j_convex_w
+#print axioms FractionalCliqueDecomp.slice_j_convex_w
+#check @FractionalCliqueDecomp.slice_sound_of_checkSliceDirect
+#print axioms FractionalCliqueDecomp.slice_sound_of_checkSliceDirect
+#check @FractionalCliqueDecomp.slice_sound_of_checkSliceRat
+#print axioms FractionalCliqueDecomp.slice_sound_of_checkSliceRat
+#check @FractionalCliqueDecomp.coupledCert_of_bool
+#print axioms FractionalCliqueDecomp.coupledCert_of_bool
+
+-- Module 9: JointCoupledStep (10 declarations)
+#check @FractionalCliqueDecomp.coupled_basic_bounds
+#print axioms FractionalCliqueDecomp.coupled_basic_bounds
+#check @FractionalCliqueDecomp.coupledMap_mem_box
+#print axioms FractionalCliqueDecomp.coupledMap_mem_box
+#check @FractionalCliqueDecomp.exists_exact_fixed_point_coupled
+#print axioms FractionalCliqueDecomp.exists_exact_fixed_point_coupled
+#check @FractionalCliqueDecomp.quad_frac_convex_zero_d
+#print axioms FractionalCliqueDecomp.quad_frac_convex_zero_d
+#check @FractionalCliqueDecomp.coupled_J_pointwise
+#print axioms FractionalCliqueDecomp.coupled_J_pointwise
+#check @FractionalCliqueDecomp.coupled_Ta_max
+#print axioms FractionalCliqueDecomp.coupled_Ta_max
+#check @FractionalCliqueDecomp.coupled_slice_contradiction
+#print axioms FractionalCliqueDecomp.coupled_slice_contradiction
+#check @FractionalCliqueDecomp.coupled_row_bound
+#print axioms FractionalCliqueDecomp.coupled_row_bound
+#check @FractionalCliqueDecomp.coupled_step_transfer
+#print axioms FractionalCliqueDecomp.coupled_step_transfer
+#check @FractionalCliqueDecomp.coupled_step_transfer_rat
+#print axioms FractionalCliqueDecomp.coupled_step_transfer_rat
+
+-- Module 10: JointCoupledRows (9 declarations)
+#check @FractionalCliqueDecomp.upgraded_self_contained_P_prop_all_r
+#print axioms FractionalCliqueDecomp.upgraded_self_contained_P_prop_all_r
+#check @FractionalCliqueDecomp.upgraded_self_contained_k4_bound
+#print axioms FractionalCliqueDecomp.upgraded_self_contained_k4_bound
+#check @FractionalCliqueDecomp.upgraded_self_contained_k5_bound
+#print axioms FractionalCliqueDecomp.upgraded_self_contained_k5_bound
+#check @FractionalCliqueDecomp.upgraded_self_contained_delta_kr_bound
+#print axioms FractionalCliqueDecomp.upgraded_self_contained_delta_kr_bound
+#check @FractionalCliqueDecomp.upgraded_conditional_P_prop_all_r
+#print axioms FractionalCliqueDecomp.upgraded_conditional_P_prop_all_r
+#check @FractionalCliqueDecomp.upgraded_conditional_k4_bound
+#print axioms FractionalCliqueDecomp.upgraded_conditional_k4_bound
+#check @FractionalCliqueDecomp.upgraded_conditional_k5_bound
+#print axioms FractionalCliqueDecomp.upgraded_conditional_k5_bound
+#check @FractionalCliqueDecomp.upgraded_conditional_delta_kr_bound
+#print axioms FractionalCliqueDecomp.upgraded_conditional_delta_kr_bound
+#check @FractionalCliqueDecomp.upgraded_conditional_delcourt_postle_bounds
+#print axioms FractionalCliqueDecomp.upgraded_conditional_delcourt_postle_bounds
+
+-- Module 11: JoinCutAndIrregular (33 declarations)
+#check @FractionalCliqueDecomp.dStarK4_eq
+#print axioms FractionalCliqueDecomp.dStarK4_eq
+#check @FractionalCliqueDecomp.dStarK4_pos
+#print axioms FractionalCliqueDecomp.dStarK4_pos
+#check @FractionalCliqueDecomp.dStarK4_lt_613_3125
+#print axioms FractionalCliqueDecomp.dStarK4_lt_613_3125
+#check @FractionalCliqueDecomp.one_sub_dStarK4
+#print axioms FractionalCliqueDecomp.one_sub_dStarK4
+#check @FractionalCliqueDecomp.exact_k4_cut_identity
+#print axioms FractionalCliqueDecomp.exact_k4_cut_identity
+#check @FractionalCliqueDecomp.exact_k4_packing_remainder
+#print axioms FractionalCliqueDecomp.exact_k4_packing_remainder
+#check @FractionalCliqueDecomp.twoGraphJoin_degree_inl
+#print axioms FractionalCliqueDecomp.twoGraphJoin_degree_inl
+#check @FractionalCliqueDecomp.twoGraphJoin_degree_inr
+#print axioms FractionalCliqueDecomp.twoGraphJoin_degree_inr
+#check @FractionalCliqueDecomp.fractional_triangle_packing_of_dp
+#print axioms FractionalCliqueDecomp.fractional_triangle_packing_of_dp
+#check @FractionalCliqueDecomp.complete_join_no_constant_neg_cross_separator
+#print axioms FractionalCliqueDecomp.complete_join_no_constant_neg_cross_separator
+#check @FractionalCliqueDecomp.triangleFree_sum_degree_le
+#print axioms FractionalCliqueDecomp.triangleFree_sum_degree_le
+#check @FractionalCliqueDecomp.triangleFree_degree_le_of_min
+#print axioms FractionalCliqueDecomp.triangleFree_degree_le_of_min
+#check @FractionalCliqueDecomp.evalP1_const
+#print axioms FractionalCliqueDecomp.evalP1_const
+#check @FractionalCliqueDecomp.evalP1_add
+#print axioms FractionalCliqueDecomp.evalP1_add
+#check @FractionalCliqueDecomp.evalP1_sub
+#print axioms FractionalCliqueDecomp.evalP1_sub
+#check @FractionalCliqueDecomp.evalP1_scale
+#print axioms FractionalCliqueDecomp.evalP1_scale
+#check @FractionalCliqueDecomp.evalP2_add
+#print axioms FractionalCliqueDecomp.evalP2_add
+#check @FractionalCliqueDecomp.evalP2_sub
+#print axioms FractionalCliqueDecomp.evalP2_sub
+#check @FractionalCliqueDecomp.evalP2_scale
+#print axioms FractionalCliqueDecomp.evalP2_scale
+#check @FractionalCliqueDecomp.evalP3_sub
+#print axioms FractionalCliqueDecomp.evalP3_sub
+#check @FractionalCliqueDecomp.evalP3_scale
+#print axioms FractionalCliqueDecomp.evalP3_scale
+#check @FractionalCliqueDecomp.evalP4_sub
+#print axioms FractionalCliqueDecomp.evalP4_sub
+#check @FractionalCliqueDecomp.evalP4_scale
+#print axioms FractionalCliqueDecomp.evalP4_scale
+#check @FractionalCliqueDecomp.evalP1_mul1
+#print axioms FractionalCliqueDecomp.evalP1_mul1
+#check @FractionalCliqueDecomp.evalP2_mul1
+#print axioms FractionalCliqueDecomp.evalP2_mul1
+#check @FractionalCliqueDecomp.evalP3_mul1
+#print axioms FractionalCliqueDecomp.evalP3_mul1
+#check @FractionalCliqueDecomp.evalP2_mul2
+#print axioms FractionalCliqueDecomp.evalP2_mul2
+#check @FractionalCliqueDecomp.evalP4_pos_of_allPos
+#print axioms FractionalCliqueDecomp.evalP4_pos_of_allPos
+#check @FractionalCliqueDecomp.irreg_corners_verified
+#print axioms FractionalCliqueDecomp.irreg_corners_verified
+#check @FractionalCliqueDecomp.irreg_corner_pos
+#print axioms FractionalCliqueDecomp.irreg_corner_pos
+#check @FractionalCliqueDecomp.irreg_box_pos
+#print axioms FractionalCliqueDecomp.irreg_box_pos
+#check @FractionalCliqueDecomp.three_part_irregular_sufficiency
+#print axioms FractionalCliqueDecomp.three_part_irregular_sufficiency
+#check @FractionalCliqueDecomp.three_part_irregular_exact_threshold
+#print axioms FractionalCliqueDecomp.three_part_irregular_exact_threshold
+
+-- Module 12: JoinRegularCone (44 declarations)
+#check @FractionalCliqueDecomp.q3Val_add
+#print axioms FractionalCliqueDecomp.q3Val_add
+#check @FractionalCliqueDecomp.q3Val_sub
+#print axioms FractionalCliqueDecomp.q3Val_sub
+#check @FractionalCliqueDecomp.q3Val_scale
+#print axioms FractionalCliqueDecomp.q3Val_scale
+#check @FractionalCliqueDecomp.q3Val_mul
+#print axioms FractionalCliqueDecomp.q3Val_mul
+#check @FractionalCliqueDecomp.q3Val_nonneg_of_bool
+#print axioms FractionalCliqueDecomp.q3Val_nonneg_of_bool
+#check @FractionalCliqueDecomp.q3Real_le_of_bool
+#print axioms FractionalCliqueDecomp.q3Real_le_of_bool
+#check @FractionalCliqueDecomp.q3Val_nonneg_iff
+#print axioms FractionalCliqueDecomp.q3Val_nonneg_iff
+#check @FractionalCliqueDecomp.q3Val_lt_of_bool
+#print axioms FractionalCliqueDecomp.q3Val_lt_of_bool
+#check @FractionalCliqueDecomp.checkListZipLen_eq
+#print axioms FractionalCliqueDecomp.checkListZipLen_eq
+#check @FractionalCliqueDecomp.witsM2_ok_0
+#print axioms FractionalCliqueDecomp.witsM2_ok_0
+#check @FractionalCliqueDecomp.witsM2_ok_1
+#print axioms FractionalCliqueDecomp.witsM2_ok_1
+#check @FractionalCliqueDecomp.cellsM2_ok
+#print axioms FractionalCliqueDecomp.cellsM2_ok
+#check @FractionalCliqueDecomp.witsM3_ok_0
+#print axioms FractionalCliqueDecomp.witsM3_ok_0
+#check @FractionalCliqueDecomp.witsM3_ok_1
+#print axioms FractionalCliqueDecomp.witsM3_ok_1
+#check @FractionalCliqueDecomp.witsM3_ok_2
+#print axioms FractionalCliqueDecomp.witsM3_ok_2
+#check @FractionalCliqueDecomp.witsM3_ok_3
+#print axioms FractionalCliqueDecomp.witsM3_ok_3
+#check @FractionalCliqueDecomp.witsM3_ok_4
+#print axioms FractionalCliqueDecomp.witsM3_ok_4
+#check @FractionalCliqueDecomp.cellsM3_ok_0
+#print axioms FractionalCliqueDecomp.cellsM3_ok_0
+#check @FractionalCliqueDecomp.cellsM3_ok_1
+#print axioms FractionalCliqueDecomp.cellsM3_ok_1
+#check @FractionalCliqueDecomp.cellsM3_ok_2
+#print axioms FractionalCliqueDecomp.cellsM3_ok_2
+#check @FractionalCliqueDecomp.cellsM3_ok_3
+#print axioms FractionalCliqueDecomp.cellsM3_ok_3
+#check @FractionalCliqueDecomp.initM3_ok
+#print axioms FractionalCliqueDecomp.initM3_ok
+#check @FractionalCliqueDecomp.witsM4_ok_0
+#print axioms FractionalCliqueDecomp.witsM4_ok_0
+#check @FractionalCliqueDecomp.witsM4_ok_1
+#print axioms FractionalCliqueDecomp.witsM4_ok_1
+#check @FractionalCliqueDecomp.cellsM4_ok_0
+#print axioms FractionalCliqueDecomp.cellsM4_ok_0
+#check @FractionalCliqueDecomp.cellsM4_ok_1
+#print axioms FractionalCliqueDecomp.cellsM4_ok_1
+#check @FractionalCliqueDecomp.initM4_ok
+#print axioms FractionalCliqueDecomp.initM4_ok
+#check @FractionalCliqueDecomp.witsM5_ok_0
+#print axioms FractionalCliqueDecomp.witsM5_ok_0
+#check @FractionalCliqueDecomp.cellsM5_ok
+#print axioms FractionalCliqueDecomp.cellsM5_ok
+#check @FractionalCliqueDecomp.InConeM.add
+#print axioms FractionalCliqueDecomp.InConeM.add
+#check @FractionalCliqueDecomp.InConeM.smul
+#print axioms FractionalCliqueDecomp.InConeM.smul
+#check @FractionalCliqueDecomp.InConeM.zero
+#print axioms FractionalCliqueDecomp.InConeM.zero
+#check @FractionalCliqueDecomp.InConeM.sum
+#print axioms FractionalCliqueDecomp.InConeM.sum
+#check @FractionalCliqueDecomp.polCross_symm
+#print axioms FractionalCliqueDecomp.polCross_symm
+#check @FractionalCliqueDecomp.polInt_symm
+#print axioms FractionalCliqueDecomp.polInt_symm
+#check @FractionalCliqueDecomp.pol_diag
+#print axioms FractionalCliqueDecomp.pol_diag
+#check @FractionalCliqueDecomp.pol_convex_right
+#print axioms FractionalCliqueDecomp.pol_convex_right
+#check @FractionalCliqueDecomp.pol_convex_both
+#print axioms FractionalCliqueDecomp.pol_convex_both
+#check @FractionalCliqueDecomp.inConeM_of_segment
+#print axioms FractionalCliqueDecomp.inConeM_of_segment
+#check @FractionalCliqueDecomp.inConeM_perm
+#print axioms FractionalCliqueDecomp.inConeM_perm
+#check @FractionalCliqueDecomp.inConeM_of_checkSingleWit
+#print axioms FractionalCliqueDecomp.inConeM_of_checkSingleWit
+#check @FractionalCliqueDecomp.inConeM_of_checkPairRef
+#print axioms FractionalCliqueDecomp.inConeM_of_checkPairRef
+#check @FractionalCliqueDecomp.inConeM_of_dag
+#print axioms FractionalCliqueDecomp.inConeM_of_dag
+#check @FractionalCliqueDecomp.continuum_join_cone_mem
+#print axioms FractionalCliqueDecomp.continuum_join_cone_mem
+
+-- Module 13: JoinRegular (3 declarations)
+#check @FractionalCliqueDecomp.multiPartJoin_degree
+#print axioms FractionalCliqueDecomp.multiPartJoin_degree
+#check @FractionalCliqueDecomp.arbitrary_regular_join_k4_threshold
+#print axioms FractionalCliqueDecomp.arbitrary_regular_join_k4_threshold
+#check @FractionalCliqueDecomp.arbitrary_regular_triangleFree_join_k4_threshold
+#print axioms FractionalCliqueDecomp.arbitrary_regular_triangleFree_join_k4_threshold
+
+-- Module 14: FlagObstruction (38 declarations)
+#check @FractionalCliqueDecomp.pairIdx5_symm
+#print axioms FractionalCliqueDecomp.pairIdx5_symm
+#check @FractionalCliqueDecomp.col5_symm
+#print axioms FractionalCliqueDecomp.col5_symm
+#check @FractionalCliqueDecomp.col5_lt3
+#print axioms FractionalCliqueDecomp.col5_lt3
+#check @FractionalCliqueDecomp.encode5_lt
+#print axioms FractionalCliqueDecomp.encode5_lt
+#check @FractionalCliqueDecomp.colTN_decodeTrits
+#print axioms FractionalCliqueDecomp.colTN_decodeTrits
+#check @FractionalCliqueDecomp.col5_encode5
+#print axioms FractionalCliqueDecomp.col5_encode5
+#check @FractionalCliqueDecomp.permCode_lt
+#print axioms FractionalCliqueDecomp.permCode_lt
+#check @FractionalCliqueDecomp.col5_permCode
+#print axioms FractionalCliqueDecomp.col5_permCode
+#check @FractionalCliqueDecomp.permCode_one
+#print axioms FractionalCliqueDecomp.permCode_one
+#check @FractionalCliqueDecomp.permCode_mul
+#print axioms FractionalCliqueDecomp.permCode_mul
+#check @FractionalCliqueDecomp.mem_allPerms5_of_perm
+#print axioms FractionalCliqueDecomp.mem_allPerms5_of_perm
+#check @FractionalCliqueDecomp.allPerms5_length
+#print axioms FractionalCliqueDecomp.allPerms5_length
+#check @FractionalCliqueDecomp.allPerms5_nodup
+#print axioms FractionalCliqueDecomp.allPerms5_nodup
+#check @FractionalCliqueDecomp.allPerms5_toFinset_eq_image
+#print axioms FractionalCliqueDecomp.allPerms5_toFinset_eq_image
+#check @FractionalCliqueDecomp.sum_perm_eq_allPerms5_map
+#print axioms FractionalCliqueDecomp.sum_perm_eq_allPerms5_map
+#check @FractionalCliqueDecomp.isStrictSortedLt_lt
+#print axioms FractionalCliqueDecomp.isStrictSortedLt_lt
+#check @FractionalCliqueDecomp.isStrictSortedLt_step
+#print axioms FractionalCliqueDecomp.isStrictSortedLt_step
+#check @FractionalCliqueDecomp.reps792_complete_bool
+#print axioms FractionalCliqueDecomp.reps792_complete_bool
+#check @FractionalCliqueDecomp.exists_rep792_of_lt
+#print axioms FractionalCliqueDecomp.exists_rep792_of_lt
+#check @FractionalCliqueDecomp.GTree.get_prop_of_all
+#print axioms FractionalCliqueDecomp.GTree.get_prop_of_all
+#check @FractionalCliqueDecomp.cert_tables_k1
+#print axioms FractionalCliqueDecomp.cert_tables_k1
+#check @FractionalCliqueDecomp.cert_tables_k2
+#print axioms FractionalCliqueDecomp.cert_tables_k2
+#check @FractionalCliqueDecomp.cert_tables_k3
+#print axioms FractionalCliqueDecomp.cert_tables_k3
+#check @FractionalCliqueDecomp.cert_tables_k4
+#print axioms FractionalCliqueDecomp.cert_tables_k4
+#check @FractionalCliqueDecomp.cert_tables_k5
+#print axioms FractionalCliqueDecomp.cert_tables_k5
+#check @FractionalCliqueDecomp.cert_margins_k1
+#print axioms FractionalCliqueDecomp.cert_margins_k1
+#check @FractionalCliqueDecomp.cert_margins_k2
+#print axioms FractionalCliqueDecomp.cert_margins_k2
+#check @FractionalCliqueDecomp.cert_margins_k3
+#print axioms FractionalCliqueDecomp.cert_margins_k3
+#check @FractionalCliqueDecomp.cert_margins_k4
+#print axioms FractionalCliqueDecomp.cert_margins_k4
+#check @FractionalCliqueDecomp.cert_margins_k5
+#print axioms FractionalCliqueDecomp.cert_margins_k5
+#check @FractionalCliqueDecomp.dualScore_eq_sum_perm
+#print axioms FractionalCliqueDecomp.dualScore_eq_sum_perm
+#check @FractionalCliqueDecomp.priceVal_permCode
+#print axioms FractionalCliqueDecomp.priceVal_permCode
+#check @FractionalCliqueDecomp.isAllowed_permCode
+#print axioms FractionalCliqueDecomp.isAllowed_permCode
+#check @FractionalCliqueDecomp.dualScore_permCode
+#print axioms FractionalCliqueDecomp.dualScore_permCode
+#check @FractionalCliqueDecomp.flag_red_edge_bound
+#print axioms FractionalCliqueDecomp.flag_red_edge_bound
+#check @FractionalCliqueDecomp.edge_extends_to_k4
+#print axioms FractionalCliqueDecomp.edge_extends_to_k4
+#check @FractionalCliqueDecomp.bounded_ratio_farkas_obstruction
+#print axioms FractionalCliqueDecomp.bounded_ratio_farkas_obstruction
+#check @FractionalCliqueDecomp.two_price_farkas_obstruction
+#print axioms FractionalCliqueDecomp.two_price_farkas_obstruction
+
+-- Palomar Twins (31 declarations)
+#check @PalomarFractionalCliqueDecomp.unweighted_triangle_base_43_200
+#print axioms PalomarFractionalCliqueDecomp.unweighted_triangle_base_43_200
+#check @PalomarFractionalCliqueDecomp.self_contained_k4_bound
+#print axioms PalomarFractionalCliqueDecomp.self_contained_k4_bound
+#check @PalomarFractionalCliqueDecomp.self_contained_delta_kr_bound
+#print axioms PalomarFractionalCliqueDecomp.self_contained_delta_kr_bound
+#check @PalomarFractionalCliqueDecomp.self_contained_shifted_tail_bound
+#print axioms PalomarFractionalCliqueDecomp.self_contained_shifted_tail_bound
+#check @PalomarFractionalCliqueDecomp.c0_const_eq
+#print axioms PalomarFractionalCliqueDecomp.c0_const_eq
+#check @PalomarFractionalCliqueDecomp.c0_const_bounds
+#print axioms PalomarFractionalCliqueDecomp.c0_const_bounds
+#check @PalomarFractionalCliqueDecomp.asymptotic_c0_bound
+#print axioms PalomarFractionalCliqueDecomp.asymptotic_c0_bound
+#check @PalomarFractionalCliqueDecomp.conditional_k4_bound
+#print axioms PalomarFractionalCliqueDecomp.conditional_k4_bound
+#check @PalomarFractionalCliqueDecomp.conditional_delta_kr_bound
+#print axioms PalomarFractionalCliqueDecomp.conditional_delta_kr_bound
+#check @PalomarFractionalCliqueDecomp.conditional_regular_k4_bound_unweighted
+#print axioms PalomarFractionalCliqueDecomp.conditional_regular_k4_bound_unweighted
+#check @PalomarFractionalCliqueDecomp.conditional_deg_sq_k4_bound_unweighted
+#print axioms PalomarFractionalCliqueDecomp.conditional_deg_sq_k4_bound_unweighted
+#check @PalomarFractionalCliqueDecomp.conditional_delcourt_postle_bounds
+#print axioms PalomarFractionalCliqueDecomp.conditional_delcourt_postle_bounds
+#check @PalomarFractionalCliqueDecomp.theorem_c_lower_bound
+#print axioms PalomarFractionalCliqueDecomp.theorem_c_lower_bound
+#check @PalomarFractionalCliqueDecomp.k5_explicit_witness_08404
+#print axioms PalomarFractionalCliqueDecomp.k5_explicit_witness_08404
+#check @PalomarFractionalCliqueDecomp.k5_lower_bound_beats_dhlp
+#print axioms PalomarFractionalCliqueDecomp.k5_lower_bound_beats_dhlp
+#check @PalomarFractionalCliqueDecomp.three_part_exact_threshold
+#print axioms PalomarFractionalCliqueDecomp.three_part_exact_threshold
+#check @PalomarFractionalCliqueDecomp.upgraded_self_contained_k4_bound
+#print axioms PalomarFractionalCliqueDecomp.upgraded_self_contained_k4_bound
+#check @PalomarFractionalCliqueDecomp.upgraded_self_contained_k5_bound
+#print axioms PalomarFractionalCliqueDecomp.upgraded_self_contained_k5_bound
+#check @PalomarFractionalCliqueDecomp.upgraded_self_contained_delta_kr_bound
+#print axioms PalomarFractionalCliqueDecomp.upgraded_self_contained_delta_kr_bound
+#check @PalomarFractionalCliqueDecomp.upgraded_conditional_k4_bound
+#print axioms PalomarFractionalCliqueDecomp.upgraded_conditional_k4_bound
+#check @PalomarFractionalCliqueDecomp.upgraded_conditional_k5_bound
+#print axioms PalomarFractionalCliqueDecomp.upgraded_conditional_k5_bound
+#check @PalomarFractionalCliqueDecomp.upgraded_conditional_delta_kr_bound
+#print axioms PalomarFractionalCliqueDecomp.upgraded_conditional_delta_kr_bound
+#check @PalomarFractionalCliqueDecomp.upgraded_conditional_delcourt_postle_bounds
+#print axioms PalomarFractionalCliqueDecomp.upgraded_conditional_delcourt_postle_bounds
+#check @PalomarFractionalCliqueDecomp.fractional_triangle_packing_of_dp
+#print axioms PalomarFractionalCliqueDecomp.fractional_triangle_packing_of_dp
+#check @PalomarFractionalCliqueDecomp.complete_join_no_constant_neg_cross_separator
+#print axioms PalomarFractionalCliqueDecomp.complete_join_no_constant_neg_cross_separator
+#check @PalomarFractionalCliqueDecomp.arbitrary_regular_join_k4_threshold
+#print axioms PalomarFractionalCliqueDecomp.arbitrary_regular_join_k4_threshold
+#check @PalomarFractionalCliqueDecomp.arbitrary_regular_triangleFree_join_k4_threshold
+#print axioms PalomarFractionalCliqueDecomp.arbitrary_regular_triangleFree_join_k4_threshold
+#check @PalomarFractionalCliqueDecomp.three_part_irregular_exact_threshold
+#print axioms PalomarFractionalCliqueDecomp.three_part_irregular_exact_threshold
+#check @PalomarFractionalCliqueDecomp.flag_red_edge_bound
+#print axioms PalomarFractionalCliqueDecomp.flag_red_edge_bound
+#check @PalomarFractionalCliqueDecomp.bounded_ratio_farkas_obstruction
+#print axioms PalomarFractionalCliqueDecomp.bounded_ratio_farkas_obstruction
+#check @PalomarFractionalCliqueDecomp.two_price_farkas_obstruction
+#print axioms PalomarFractionalCliqueDecomp.two_price_farkas_obstruction

@@ -1,0 +1,43 @@
+{
+  "challenge_module": "PalomarChallenge",
+  "solution_module": "PalomarSolution",
+  "definition_names": [],
+  "theorem_names": [
+    "PalomarFractionalCliqueDecomp.unweighted_triangle_base_43_200",
+    "PalomarFractionalCliqueDecomp.self_contained_k4_bound",
+    "PalomarFractionalCliqueDecomp.self_contained_delta_kr_bound",
+    "PalomarFractionalCliqueDecomp.self_contained_shifted_tail_bound",
+    "PalomarFractionalCliqueDecomp.c0_const_eq",
+    "PalomarFractionalCliqueDecomp.c0_const_bounds",
+    "PalomarFractionalCliqueDecomp.asymptotic_c0_bound",
+    "PalomarFractionalCliqueDecomp.conditional_k4_bound",
+    "PalomarFractionalCliqueDecomp.conditional_delta_kr_bound",
+    "PalomarFractionalCliqueDecomp.conditional_regular_k4_bound_unweighted",
+    "PalomarFractionalCliqueDecomp.conditional_deg_sq_k4_bound_unweighted",
+    "PalomarFractionalCliqueDecomp.conditional_delcourt_postle_bounds",
+    "PalomarFractionalCliqueDecomp.theorem_c_lower_bound",
+    "PalomarFractionalCliqueDecomp.k5_explicit_witness_08404",
+    "PalomarFractionalCliqueDecomp.k5_lower_bound_beats_dhlp",
+    "PalomarFractionalCliqueDecomp.three_part_exact_threshold",
+    "PalomarFractionalCliqueDecomp.upgraded_self_contained_k4_bound",
+    "PalomarFractionalCliqueDecomp.upgraded_self_contained_k5_bound",
+    "PalomarFractionalCliqueDecomp.upgraded_self_contained_delta_kr_bound",
+    "PalomarFractionalCliqueDecomp.upgraded_conditional_k4_bound",
+    "PalomarFractionalCliqueDecomp.upgraded_conditional_k5_bound",
+    "PalomarFractionalCliqueDecomp.upgraded_conditional_delta_kr_bound",
+    "PalomarFractionalCliqueDecomp.upgraded_conditional_delcourt_postle_bounds",
+    "PalomarFractionalCliqueDecomp.fractional_triangle_packing_of_dp",
+    "PalomarFractionalCliqueDecomp.complete_join_no_constant_neg_cross_separator",
+    "PalomarFractionalCliqueDecomp.arbitrary_regular_join_k4_threshold",
+    "PalomarFractionalCliqueDecomp.arbitrary_regular_triangleFree_join_k4_threshold",
+    "PalomarFractionalCliqueDecomp.three_part_irregular_exact_threshold",
+    "PalomarFractionalCliqueDecomp.flag_red_edge_bound",
+    "PalomarFractionalCliqueDecomp.bounded_ratio_farkas_obstruction",
+    "PalomarFractionalCliqueDecomp.two_price_farkas_obstruction"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ]
+}

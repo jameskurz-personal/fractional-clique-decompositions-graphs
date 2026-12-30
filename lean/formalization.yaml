@@ -1,0 +1,363 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Minimum Degree Bounds for Fractional Clique Decompositions"
+  description: >-
+    Thirty-one Palomar-packaged flagship end-to-end finite graph theory theorems
+    selected from 260 audited public theorems and lemmas across 16 core modules
+    (19 built proof, solution, and audit files totaling 30,647 lines: 29,526
+    lines across the 16 core modules, 18 lines in root FractionalCliqueDecomp.lean,
+    475 lines in PalomarSolution.lean, and 628 lines in Audit.lean, with 291
+    declarations audited in Audit.lean, zero sorry, zero warnings under
+    `lake build --wfail`, zero native_decide, zero custom axioms, and strictly
+    standard axioms [propext, Classical.choice, Quot.sound], accompanied by the
+    475-line Mathlib-only PalomarChallenge.lean stub which intentionally
+    contains 31 sorry placeholders by design as the unproved challenge statement
+    stub; 31,122 lines total across 20 Lean files, every file under 4,000 lines).
+    Across the 16 core modules, this package formalizes end-to-end over
+    Mathlib's native `SimpleGraph` and finite real-weighted graphs:
+    (1) `Basic` (1,655 lines, 18 decls): native `SimpleGraph V` fractional
+    K_r-decompositions, weighted graphs, finite Farkas duality, and exact
+    unweighted-to-weighted blowup transfer;
+    (2) `TriangleBase` (872 lines, 10 decls): self-contained 34-leaf bivariate
+    Bernstein kernel `decide` proof of delta*_{K_3} <= 0.785 = 1 - 43/200;
+    (3) `Sperner` (1,005 lines, 16 decls): barycentric subdivision, Sperner's
+    Lemma via door-pairing parity, and simplex approximate fixed points;
+    (4) `JointReweighting` (3,451 lines, 25 decls): Motzkin--Straus peeling,
+    repaired row convexity, exact cancellation, and baseline polytope step
+    transfer;
+    (5) `RegularK4` (1,716 lines, 11 decls): regular-host and degree-squared
+    linear system K_4 bounds delta^2 >= 0.8599 n dbar and regular delta >= 0.8599 n
+    under explicit hypothesis `UnweightedThreshold 3 (1/4)`;
+    (6) `Obstructions` (2,140 lines, 15 decls): set-occupancy obstruction,
+    Theorem C lower bounds for all r >= 4, the 20,000-vertex 16,808-regular K_5
+    witness at 0.8404, the sharp K_5 bound (14 - 4*sqrt(6))/5 > 21/25, and the
+    exact regular 3-part K_4 threshold 6 - 3*sqrt(3);
+    (7) `MainTheorems` (869 lines, 17 decls): baseline polytope rows, infinite
+    tail induction, shifted tail 1 - 0.46/(r + 600) (r >= 5000), and asymptotic
+    leading constant c_0 = (sqrt(352) - 16)/6 ~ 0.460277;
+    (8) `JointCoupled` (1,326 lines, 11 decls): reciprocal excess bound, exact
+    simplex fixed points, and cubic/quadratic Bernstein checkers;
+    (9) `JointCoupledStep` (2,552 lines, 10 decls): coupled Neumann linear
+    system, joint row-and-vertex estimate, and coupled step transfer;
+    (10) `JointCoupledRows` (391 lines, 9 decls): all 42 coupled rows, 4 DP
+    bridge rows, upgraded conditional bounds delta*_{K_4} <= 0.863500,
+    delta*_{K_5} <= 0.901917, delta*_{K_r} <= 1 - 0.436/r (all r >= 4), and
+    upgraded self-contained bounds delta*_{K_4} <= 0.873960,
+    delta*_{K_5} <= 0.907331, delta*_{K_r} <= 1 - 0.428/r (all r >= 4);
+    (11) `JoinCutAndIrregular` (3,622 lines, 33 decls): Delcourt--Postle
+    Remark 3.18 fractional triangle packing derived directly from
+    `UnweightedThreshold 3 (1/4)`, complete-join constant-negative cut exclusion
+    at 6 - 3*sqrt(3), and exact 6 - 3*sqrt(3) threshold on complete joins of
+    three arbitrary (possibly irregular) triangle-free graphs via 480x2 degree-4
+    Bernstein positivity in the Lean kernel;
+    (12)-(14) `JoinRegularData` (1,400 lines), `JoinRegularCone` (2,623 lines,
+    44 decls), and `JoinRegular` (2,886 lines, 3 decls): kernel-verified exact
+    Q(sqrt(3)) polarization DAG certificate (916 witnesses, 399 cells), finite
+    conic Farkas reduction, uniform regular lifting, and exact 6 - 3*sqrt(3) K_4
+    sufficiency on complete joins of arbitrarily many regular graphs of internal
+    degree <= |V_i|/2 (in particular arbitrarily many regular triangle-free
+    graphs);
+    (15)-(16) `FlagCertData` (130 lines) and `FlagObstruction` (2,888 lines,
+    38 decls): Orbit--Stabilizer 792-orbit completeness of 3^10 / S_5, kernel
+    verification of sparse integer 5-vertex Flag-SDP certificates for k = 1..5
+    at delta >= 0.8038 n, and exclusion of all bounded-ratio
+    ((A/a)(B/b) <= 1.02) and two-price Farkas separators.
+    Note on scope: Delcourt and Postle's fractional triangle theorem
+    delta*_{K_3} <= 3/4 (arXiv:2606.11178) is passed explicitly as the
+    hypothesis `UnweightedThreshold 3 (1/4)` on the eleven conditional theorems
+    (never postulated as an axiom), while the twenty self-contained theorems
+    require zero external hypotheses. Integral K_r-decomposition corollaries
+    are cited from Glock--Kuhn--Lo--Montgomery--Osthus (arXiv:1603.04724)
+    outside Lean.
+  authors:
+    - James Kurz
+  responsible_maintainers:
+    - James Kurz
+  license: MIT
+
+classification:
+  arxiv:
+    - math.CO
+  msc2020:
+    - 05C70
+    - 05C35
+    - 05C72
+    - 05B07
+
+sources:
+  - title: "Minimum Degree Bounds for Fractional Clique Decompositions"
+    authors:
+      - James Kurz
+    id: "fractional-clique-decompositions-preprint"
+    type: paper
+    location: "Preprint by James Kurz (ORCID 0009-0005-1784-7675, independent researcher); companion Lean 4.37.0 formalization in lean/"
+    relationship: partial_formalization
+    author_endorsement: participated
+    note: >-
+      Preprint by James Kurz (ORCID 0009-0005-1784-7675, independent
+      researcher). This Lean 4.37.0 package verifies 260 public theorems and
+      lemmas across 16 core modules (31 flagship end-to-end theorems packaged in
+      PalomarChallenge.lean and PalomarSolution.lean; 291 audited declarations
+      in Audit.lean) with zero sorry in all 19 built library/solution/audit
+      files, zero warnings under `lake build --wfail`, zero native_decide, zero
+      custom axioms, and strictly standard axioms [propext, Classical.choice,
+      Quot.sound].
+  - title: "Fractional triangle decompositions in graphs of minimum degree 3n/4"
+    authors:
+      - Michelle Delcourt
+      - Luke Postle
+    id: "arXiv:2606.11178"
+    type: paper
+    location: "Preprint, arXiv:2606.11178 (2026)"
+    relationship: background
+    note: "Proves delta*_{K_3} <= 3/4, passed explicitly as the hypothesis `UnweightedThreshold 3 (1/4)` to the eleven conditional theorems in this package (independently formalized in Lean by Traverso Gianini, Zenodo 23428173 / 23502224)."
+  - title: "The existence of designs via iterative absorption"
+    authors:
+      - Stefan Glock
+      - Daniela Kuhn
+      - Allan Lo
+      - Richard Montgomery
+      - Deryk Osthus
+    id: "arXiv:1603.04724"
+    type: paper
+    location: "Mem. Amer. Math. Soc. / arXiv:1603.04724"
+    relationship: background
+    note: "Shows integral K_r-decomposition thresholds reduce to max(delta*_{K_r}, 1 - 1/(r+1)) for sufficiently large K_r-divisible graphs (cited on paper for integral corollaries)."
+  - title: "Fractional clique decompositions of dense graphs"
+    authors:
+      - Richard Montgomery
+    id: "arXiv:1711.03382"
+    type: paper
+    location: "Random Structures Algorithms / arXiv:1711.03382"
+    relationship: background
+    note: "Prior linear-in-1/r fractional K_r-decomposition threshold 1 - 1/(100 r) and iterative vertex-reweighting framework."
+  - title: "New bounds on fractional clique decompositions"
+    authors:
+      - Michelle Delcourt
+      - Thomas Henderson
+      - Luke Postle
+      - Raphael Yuster
+    id: "arXiv:2508.20819"
+    type: paper
+    location: "Preprint, arXiv:2508.20819 (2025)"
+    relationship: background
+    note: "Prior lower-bound benchmark for delta*_{K_r}, including 21/25 = 0.84 at K_5 strictly improved here to (14 - 4*sqrt(6))/5 ~ 0.840408."
+
+related_formalizations: []
+
+status:
+  scope: >-
+    End-to-end finite graph theory formalization in Lean 4.37.0 verifying 260
+    public theorems and lemmas across 16 core modules (31 flagship theorems
+    packaged in PalomarChallenge.lean and PalomarSolution.lean; 291 audited
+    declarations in Audit.lean). All 19 built library, solution, and audit files
+    (30,647 lines: 29,526 lines across the 16 core modules, 18 lines in
+    FractionalCliqueDecomp.lean, 475 lines in PalomarSolution.lean, and 628
+    lines in Audit.lean; 31,122 lines including the 475-line Mathlib-only
+    PalomarChallenge.lean stub) compile with zero sorry, zero warnings
+    (`lake build --wfail`), zero native_decide, zero custom axioms, and strictly
+    standard Lean axioms [propext, Classical.choice, Quot.sound].
+    PalomarChallenge.lean intentionally contains 31 sorry placeholders by design
+    as the unproved challenge statement stub whose 31 theorem statements and all
+    shared definitions are discharged character-for-character verbatim in
+    PalomarSolution.lean via pure term-mode forwarding wrappers with zero sorry,
+    zero tactic blocks (`by`), zero `private` declarations, and zero
+    `native_decide`. The eleven conditional theorems take Delcourt--Postle's
+    triangle threshold `UnweightedThreshold 3 (1/4)` as an explicit hypothesis
+    rather than an axiom, while the twenty self-contained theorems require zero
+    external hypotheses.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+    - propext
+    - Classical.choice
+    - Quot.sound
+  main_results:
+    - declaration: PalomarFractionalCliqueDecomp.unweighted_triangle_base_43_200
+      file: lean/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/comparator_fractional_clique_decomp.json
+      literature_dependencies: []
+    - declaration: PalomarFractionalCliqueDecomp.self_contained_k4_bound
+      file: lean/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/comparator_fractional_clique_decomp.json
+      literature_dependencies: []
+    - declaration: PalomarFractionalCliqueDecomp.self_contained_delta_kr_bound
+      file: lean/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/comparator_fractional_clique_decomp.json
+      literature_dependencies: []
+    - declaration: PalomarFractionalCliqueDecomp.self_contained_shifted_tail_bound
+      file: lean/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/comparator_fractional_clique_decomp.json
+      literature_dependencies: []
+    - declaration: PalomarFractionalCliqueDecomp.c0_const_eq
+      file: lean/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/comparator_fractional_clique_decomp.json
+      literature_dependencies: []
+    - declaration: PalomarFractionalCliqueDecomp.c0_const_bounds
+      file: lean/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/comparator_fractional_clique_decomp.json
+      literature_dependencies: []
+    - declaration: PalomarFractionalCliqueDecomp.asymptotic_c0_bound
+      file: lean/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/comparator_fractional_clique_decomp.json
+      literature_dependencies: []
+    - declaration: PalomarFractionalCliqueDecomp.conditional_k4_bound
+      file: lean/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/comparator_fractional_clique_decomp.json
+      literature_dependencies: ["arXiv:2606.11178 (explicit hypothesis UnweightedThreshold 3 (1/4), zero axioms)"]
+    - declaration: PalomarFractionalCliqueDecomp.conditional_delta_kr_bound
+      file: lean/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/comparator_fractional_clique_decomp.json
+      literature_dependencies: ["arXiv:2606.11178 (explicit hypothesis UnweightedThreshold 3 (1/4), zero axioms)"]
+    - declaration: PalomarFractionalCliqueDecomp.conditional_regular_k4_bound_unweighted
+      file: lean/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/comparator_fractional_clique_decomp.json
+      literature_dependencies: ["arXiv:2606.11178 (explicit hypothesis UnweightedThreshold 3 (1/4), zero axioms)"]
+    - declaration: PalomarFractionalCliqueDecomp.conditional_deg_sq_k4_bound_unweighted
+      file: lean/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/comparator_fractional_clique_decomp.json
+      literature_dependencies: ["arXiv:2606.11178 (explicit hypothesis UnweightedThreshold 3 (1/4), zero axioms)"]
+    - declaration: PalomarFractionalCliqueDecomp.conditional_delcourt_postle_bounds
+      file: lean/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/comparator_fractional_clique_decomp.json
+      literature_dependencies: ["arXiv:2606.11178 (explicit hypothesis UnweightedThreshold 3 (1/4), zero axioms)"]
+    - declaration: PalomarFractionalCliqueDecomp.theorem_c_lower_bound
+      file: lean/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/comparator_fractional_clique_decomp.json
+      literature_dependencies: []
+    - declaration: PalomarFractionalCliqueDecomp.k5_explicit_witness_08404
+      file: lean/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/comparator_fractional_clique_decomp.json
+      literature_dependencies: []
+    - declaration: PalomarFractionalCliqueDecomp.k5_lower_bound_beats_dhlp
+      file: lean/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/comparator_fractional_clique_decomp.json
+      literature_dependencies: []
+    - declaration: PalomarFractionalCliqueDecomp.three_part_exact_threshold
+      file: lean/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/comparator_fractional_clique_decomp.json
+      literature_dependencies: []
+    - declaration: PalomarFractionalCliqueDecomp.upgraded_self_contained_k4_bound
+      file: lean/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/comparator_fractional_clique_decomp.json
+      literature_dependencies: []
+    - declaration: PalomarFractionalCliqueDecomp.upgraded_self_contained_k5_bound
+      file: lean/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/comparator_fractional_clique_decomp.json
+      literature_dependencies: []
+    - declaration: PalomarFractionalCliqueDecomp.upgraded_self_contained_delta_kr_bound
+      file: lean/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/comparator_fractional_clique_decomp.json
+      literature_dependencies: []
+    - declaration: PalomarFractionalCliqueDecomp.upgraded_conditional_k4_bound
+      file: lean/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/comparator_fractional_clique_decomp.json
+      literature_dependencies: ["arXiv:2606.11178 (explicit hypothesis UnweightedThreshold 3 (1/4), zero axioms)"]
+    - declaration: PalomarFractionalCliqueDecomp.upgraded_conditional_k5_bound
+      file: lean/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/comparator_fractional_clique_decomp.json
+      literature_dependencies: ["arXiv:2606.11178 (explicit hypothesis UnweightedThreshold 3 (1/4), zero axioms)"]
+    - declaration: PalomarFractionalCliqueDecomp.upgraded_conditional_delta_kr_bound
+      file: lean/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/comparator_fractional_clique_decomp.json
+      literature_dependencies: ["arXiv:2606.11178 (explicit hypothesis UnweightedThreshold 3 (1/4), zero axioms)"]
+    - declaration: PalomarFractionalCliqueDecomp.upgraded_conditional_delcourt_postle_bounds
+      file: lean/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/comparator_fractional_clique_decomp.json
+      literature_dependencies: ["arXiv:2606.11178 (explicit hypothesis UnweightedThreshold 3 (1/4), zero axioms)"]
+    - declaration: PalomarFractionalCliqueDecomp.fractional_triangle_packing_of_dp
+      file: lean/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/comparator_fractional_clique_decomp.json
+      literature_dependencies: ["arXiv:2606.11178 (explicit hypothesis UnweightedThreshold 3 (1/4), zero axioms)"]
+    - declaration: PalomarFractionalCliqueDecomp.complete_join_no_constant_neg_cross_separator
+      file: lean/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/comparator_fractional_clique_decomp.json
+      literature_dependencies: ["arXiv:2606.11178 (explicit hypothesis UnweightedThreshold 3 (1/4), zero axioms)"]
+    - declaration: PalomarFractionalCliqueDecomp.arbitrary_regular_join_k4_threshold
+      file: lean/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/comparator_fractional_clique_decomp.json
+      literature_dependencies: []
+    - declaration: PalomarFractionalCliqueDecomp.arbitrary_regular_triangleFree_join_k4_threshold
+      file: lean/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/comparator_fractional_clique_decomp.json
+      literature_dependencies: []
+    - declaration: PalomarFractionalCliqueDecomp.three_part_irregular_exact_threshold
+      file: lean/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/comparator_fractional_clique_decomp.json
+      literature_dependencies: []
+    - declaration: PalomarFractionalCliqueDecomp.flag_red_edge_bound
+      file: lean/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/comparator_fractional_clique_decomp.json
+      literature_dependencies: []
+    - declaration: PalomarFractionalCliqueDecomp.bounded_ratio_farkas_obstruction
+      file: lean/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/comparator_fractional_clique_decomp.json
+      literature_dependencies: []
+    - declaration: PalomarFractionalCliqueDecomp.two_price_farkas_obstruction
+      file: lean/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/comparator_fractional_clique_decomp.json
+      literature_dependencies: []

@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+message: "If you use this manuscript, Lean 4 library, or verification scripts, please cite this work as below. Code, Lean files, and certificates are licensed under MIT; manuscript text, PDF, figures, and documentation are licensed under CC BY 4.0 (see LICENSE and paper/LICENSE.md)."
+type: software
+title: "Minimum Degree Bounds for Fractional Clique Decompositions"
+version: "1.0.0"
+date-released: "2026-12-30"
+authors:
+  - family-names: "Kurz"
+    given-names: "James"
+    affiliation: "Independent Researcher"
+    email: "james.kurz@gmail.com"
+    orcid: "https://orcid.org/0009-0005-1784-7675"
+abstract: >-
+  Proves minimum-degree bounds for fractional K_r-decompositions of finite simple
+  graphs, including unconditional bounds delta*_{K_4} <= 0.873960,
+  delta*_{K_r} <= 1 - 0.428/r for all r >= 4, and liminf r(1 - delta*_{K_r}) >=
+  (sqrt(352) - 16)/6, and conditional bounds delta*_{K_4} <= 0.863500 and
+  delta*_{K_r} <= 1 - 0.436/r assuming Delcourt and Postle's fractional triangle
+  theorem delta*_{K_3} <= 3/4, formalized in Lean 4.37.0.
+keywords:
+  - graph theory
+  - fractional clique decompositions
+  - Nash-Williams conjecture
+  - minimum degree threshold
+  - Lean 4
+repository-code: "https://github.com/jameskurz-personal/fractional-clique-decompositions-graphs"
+license: "MIT"
