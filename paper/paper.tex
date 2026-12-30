@@ -59,7 +59,7 @@ A finite simple graph $G = (V, E)$ admits a \emph{fractional $K_r$-decomposition
 \delta_{K_r} \;=\; \max\!\left\{\delta_{K_r}^*,\; 1 - \frac{1}{r+1}\right\} \;=\; \delta_{K_r}^*.
 \end{equation}
 
-For $r = 3$, Nash--Williams conjectured $\delta_{K_3}^* = 3/4$; Delcourt and Postle~\cite{DelcourtPostle2026} resolved the fractional problem by proving $\delta_{K_3}^* \le 3/4$ for all finite graphs (with independent Lean~4 formalizations by Traverso Gianini~\cite{TraversoGianini2026a,TraversoGianini2026b}). For $r \ge 4$, however, a large gap persisted between upper and lower bounds on unrestricted hosts. On the upper side, Zhang and Ge~\cite{ZhangGe2025} proved $\delta_{K_4}^* \le 31/33 \approx 0.93939$, while Montgomery~\cite{Montgomery2017} (Theorem~1.3) established the linear-in-$1/r$ upper bound $\delta_{K_r}^* \le 1 - \frac{1}{100r}$ for all $r \ge 4$. Related recent work treats multipartite hosts~\cite{FengLiuYu2026,LongbrakeSimkinYepremyanZheng2026}, random thinning above the deterministic threshold~\cite{Tran2026}, and fractional clique packings in clique-free graphs above the Tur\'an density~\cite{HeMa2026}, leaving unrestricted minimum-degree decompositions at Montgomery's and Zhang--Ge's benchmarks. On the lower side, Delcourt, Henderson, Postle, and Yuster~(DHLP)~\cite{DHLP2025} proved $\delta_{K_4}^* \ge 6 - 3\sqrt{3} \approx 0.803848$, $\delta_{K_5}^* \ge 21/25 = 0.84$, and $\limsup_{r \to \infty} r(1 - \delta_{K_r}^*) \le 2\sqrt{2} - 2 \approx 0.828427$.
+For $r = 3$, Nash--Williams conjectured $\delta_{K_3}^* = 3/4$; Delcourt and Postle~\cite{DelcourtPostle2026} resolved the fractional problem by proving $\delta_{K_3}^* \le 3/4$ for all finite graphs (with an independent Lean~4 formalization of the Nash-Williams theorem and its fractional threshold by Traverso Gianini~\cite{TraversoGianini2026a,TraversoGianini2026b}). For $r \ge 4$, however, a large gap persisted between upper and lower bounds on unrestricted hosts. On the upper side, Zhang and Ge~\cite{ZhangGe2025} proved $\delta_{K_4}^* \le 31/33 \approx 0.93939$, while Montgomery~\cite{Montgomery2017} (Theorem~1.3) established the linear-in-$1/r$ upper bound $\delta_{K_r}^* \le 1 - \frac{1}{100r}$ for all $r \ge 4$. Related recent work treats multipartite hosts~\cite{FengLiuYu2026,LongbrakeSimkinYepremyanZheng2026}, random thinning above the deterministic threshold~\cite{Tran2026}, and fractional clique packings in clique-free graphs above the Tur\'an density~\cite{HeMa2026}, leaving unrestricted minimum-degree decompositions at Montgomery's and Zhang--Ge's benchmarks. On the lower side, Delcourt, Henderson, Lesgourgues, and Postle~(DHLP)~\cite{DHLP2025} proved $\delta_{K_4}^* \ge 6 - 3\sqrt{3} \approx 0.803848$, $\delta_{K_5}^* \ge 21/25 = 0.84$, and $\limsup_{r \to \infty} r(1 - \delta_{K_r}^*) \le 2\sqrt{2} - 2 \approx 0.828427$.
 
 \subsection{Statement of Main Theorems}
 
@@ -759,33 +759,33 @@ Unlike the triangle discharging rule of Theorem~\ref{thm:tri-base}, direct propo
 \begin{thebibliography}{15}
 
 \bibitem{DHLP2025}
-M.~Delcourt, T.~Henderson, L.~Postle, and R.~Yuster,
-\emph{New bounds on fractional clique decompositions},
+M.~Delcourt, C.~Henderson, T.~Lesgourgues, and L.~Postle,
+\emph{Beyond Nash-Williams: Counterexamples to Clique Decomposition Thresholds for All Cliques Larger than Triangles},
 preprint, \texttt{arXiv:2508.20819} (2025; revised March 2026).
 
 \bibitem{DelcourtPostle2026}
 M.~Delcourt and L.~Postle,
-\emph{Fractional triangle decompositions in graphs of minimum degree $3n/4$},
+\emph{A Proof of Nash-Williams' Conjecture},
 preprint, \texttt{arXiv:2606.11178} (2026).
 
 \bibitem{FengLiuYu2026}
-Y.~Feng, H.~Liu, and Z.~Yu,
-\emph{Fractional clique decompositions of dense partite graphs},
+T.~Feng, H.~Liu, and S.~Yu,
+\emph{Fractional clique decompositions of dense balanced multipartite graphs},
 preprint, \texttt{arXiv:2604.25206} (2026).
 
 \bibitem{GKLMO2016}
 S.~Glock, D.~K\"uhn, A.~Lo, R.~Montgomery, and D.~Osthus,
-\emph{The existence of designs via iterative absorption: hypergraph $F$-designs for arbitrary $F$},
-Mem.\ Amer.\ Math.\ Soc.\ (preprint \texttt{arXiv:1603.04724}).
+\emph{On the decomposition threshold of a given graph},
+J.\ Combin.\ Theory Ser.\ B \textbf{139} (2019), 47--127 (\texttt{arXiv:1603.04724}).
 
 \bibitem{HeMa2026}
-Z.~He and J.~Ma,
+J.~He and F.~Ma,
 \emph{Sharp fractional clique packings in clique-free graphs},
 preprint, \texttt{arXiv:2611.41062} (November 2026).
 
 \bibitem{LongbrakeSimkinYepremyanZheng2026}
-S.~Longbrake, M.~Simkin, L.~Yepremyan, and Z.~Zheng,
-\emph{Fractional clique decompositions of dense multipartite graphs},
+S.~Longbrake, M.~Simkin, L.~Yepremyan, and M.~Zheng,
+\emph{An improved minimum degree threshold for fractional clique decompositions in partite graphs},
 preprint, \texttt{arXiv:2611.08432} (2026).
 
 \bibitem{Montgomery2017}
@@ -795,22 +795,22 @@ Random Structures Algorithms \textbf{54} (2019), 779--796 (\texttt{arXiv:1711.03
 
 \bibitem{Tran2026}
 T.~Tran,
-\emph{Fractional clique decompositions under random thinning},
+\emph{The threshold for fractional clique decompositions of random hypergraphs, via matrix scaling},
 preprint, \texttt{arXiv:2610.00924} (October 2026).
 
 \bibitem{TraversoGianini2026a}
-L.~Traverso Gianini,
-\emph{Formalization of Delcourt--Postle fractional triangle decompositions, Part~I},
+J.~P.~Traverso Gianini,
+\emph{Triangle decompositions I: Formalizing the Nash-Williams theorem in Lean},
 Zenodo record \texttt{23428173} (2026).
 
 \bibitem{TraversoGianini2026b}
-L.~Traverso Gianini,
-\emph{Formalization of Delcourt--Postle fractional triangle decompositions, Part~II},
+J.~P.~Traverso Gianini,
+\emph{Triangle decompositions II: Robust absorption for typed triangles},
 Zenodo record \texttt{23502224} (2026).
 
 \bibitem{ZhangGe2025}
-Y.~Zhang and G.~Ge,
-\emph{Fractional $K_4$-decompositions of dense graphs},
+M.~Zhang and G.~Ge,
+\emph{Progress towards generalized Nash-Williams' conjecture on $K_4$-decompositions},
 preprint, \texttt{arXiv:2510.07783} (2025).
 
 \bibitem{TriPartite2026}
