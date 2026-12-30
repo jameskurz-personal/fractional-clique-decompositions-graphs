@@ -4,11 +4,13 @@
 
 ![Minimum Degree Bounds for Fractional Clique Decompositions](assets/social-preview.png)
 
-Let $\delta_{K_r}^*$ denote the minimum-degree threshold guaranteeing that every finite simple graph $G$ with $\delta(G) \ge \delta_{K_r}^* |V(G)|$ admits a fractional $K_r$-decomposition. By the iterative absorption theorem of Glock, Kühn, Lo, Montgomery, and Osthus ([`arXiv:1603.04724`](https://arxiv.org/abs/1603.04724)), every unrestricted upper bound on $\delta_{K_r}^*$ transfers to the asymptotic threshold $\delta_{K_r}$ for exact integral $K_r$-decompositions. For $r \ge 4$, prior unrestricted bounds stood at Zhang and Ge's $\delta_{K_4}^* \le 31/33 \approx 0.9394$ (permitting a missing-degree fraction of $2/33 \approx 0.0606$) and Montgomery's $\delta_{K_r}^* \le 1 - \frac{1}{100r}$.
+By the iterative absorption theorem of Glock, Kühn, Lo, Montgomery, and Osthus ([`arXiv:1603.04724`](https://arxiv.org/abs/1603.04724)), every unrestricted minimum-degree threshold $\delta_{K_r}^*$ guaranteeing a fractional $K_r$-decomposition of every finite simple graph $G$ with $\delta(G) \ge \delta_{K_r}^* |V(G)|$ transfers directly to the asymptotic threshold $\delta_{K_r}$ for exact integral $K_r$-decompositions. For $r \ge 4$, prior unrestricted bounds stood at Zhang and Ge's $\delta_{K_4}^* \le 31/33 \approx 0.9394$ (permitting a missing-degree fraction of $2/33 \approx 0.0606$) and Montgomery's $\delta_{K_r}^* \le 1 - \frac{1}{100r}$.
 
 Using a coupled vertex-and-edge reweighting method, we raise the permitted missing-degree fraction for $K_4$ from $2/33 \approx 0.0606$ to $0.12604$ unconditionally ($\delta_{K_4}^* \le 0.873960$) and to $0.1365$ assuming Delcourt and Postle's fractional triangle theorem $\delta_{K_3}^* \le 3/4$ ([`arXiv:2606.11178`](https://arxiv.org/abs/2606.11178), giving $\delta_{K_4}^* \le 0.863500$). For general $r \ge 4$, the coefficient of $1/r$ improves over Montgomery's $1/(100r)$ by a factor of $42.8$ unconditionally ($\delta_{K_r}^* \le 1 - 0.428/r$) and $43.6$ assuming $\delta_{K_3}^* \le 3/4$ ($\delta_{K_r}^* \le 1 - 0.436/r$).
 
 **Read the paper:** [`paper/paper.pdf`](paper/paper.pdf) (21 pages, LaTeX source in [`paper/paper.tex`](paper/paper.tex)).
+
+**Companion sequel (Remark 3.5 closed):** The leading-order asymptotic threshold $c_1 = (\sqrt{1 + \mu} - 1)/\mu \approx 0.4657703$ ($\mu = (7\sqrt{7} - 10)/27$) sketched heuristically in Remark 3.5 is proved unconditionally in Lemma 9.1 of [`pair-correlation-realizability-high-dimension`](https://github.com/jameskurz-personal/pair-correlation-realizability-high-dimension) by invoking our Lean-formalized coupled step-transfer theorem (Theorem 3.3) with a $\theta$-matched multiplier, raising $\liminf_{r \to \infty} r(1 - \delta_{K_r}^*)$ from $c_0 \approx 0.460277$ to $c_1 \approx 0.4657703$ and yielding a uniform all-dimension realizability bound for continuum pair correlations.
 
 ## Main Results
 
@@ -20,15 +22,15 @@ Using a coupled vertex-and-edge reweighting method, we raise the permitted missi
 
 ## Formalization and Verification
 
-Every fractional theorem in Theorems A–C and Appendices B–C is formalized over Mathlib's `SimpleGraph` in Lean 4.37.0 inside [`lean/`](lean/) (19 built files, 30,647 built lines, 291 audited declarations in `Audit.lean`, 0 `sorry`, 0 `native_decide`, strictly `[propext, Classical.choice, Quot.sound]`). Every Delcourt–Postle-dependent theorem takes `UnweightedThreshold 3 (1 / 4)` as an explicit hypothesis rather than an axiom. The asymptotic integral transfer (Corollary 1.1) is cited on paper from [`arXiv:1603.04724`](https://arxiv.org/abs/1603.04724).
+Every fractional theorem in Theorems A–C and Appendices B–C is formalized over Mathlib's `SimpleGraph` in Lean 4.37.0 inside [`lean/`](lean/) (19 built files, 30,647 built lines, 291 checked declarations in `Audit.lean`, 0 `sorry`, 0 `native_decide`, strictly `[propext, Classical.choice, Quot.sound]`). Every Delcourt–Postle-dependent theorem takes `UnweightedThreshold 3 (1 / 4)` as an explicit hypothesis, not as an axiom. The asymptotic integral transfer (Corollary 1.1) is cited on paper from [`arXiv:1603.04724`](https://arxiv.org/abs/1603.04724).
 
-The pure Python 3 standard-library verifier [`verify/verify_clique_decomp.py`](verify/verify_clique_decomp.py) independently replays all 8 exact rational/integer certificate gates (including [`certs/theorem2_regular_join_cert.json`](certs/theorem2_regular_join_cert.json) and [`certs/theorem4_flag_sdp_certs.json`](certs/theorem4_flag_sdp_certs.json)) with zero third-party packages.
+The pure Python 3 standard-library verifier [`verify/verify_clique_decomp.py`](verify/verify_clique_decomp.py) independently replays all 8 exact rational and integer certificate suites (including [`certs/theorem2_regular_join_cert.json`](certs/theorem2_regular_join_cert.json) and [`certs/theorem4_flag_sdp_certs.json`](certs/theorem4_flag_sdp_certs.json)) with zero third-party packages.
 
 ```bash
 # Pure-stdlib exact verifier, YAML check, and temp-dir LaTeX build
 ./verify_all.sh --python-only
 
-# Full suite including 5-gate Lean 4.37.0 verification (requires elan / lake)
+# Full suite including Lean 4.37.0 build, kernel replay, and axiom check (requires elan / lake)
 ./verify_all.sh
 ```
 
@@ -36,13 +38,21 @@ The pure Python 3 standard-library verifier [`verify/verify_clique_decomp.py`](v
 
 - [`paper/paper.pdf`](paper/paper.pdf) and [`paper/paper.tex`](paper/paper.tex): 21-page manuscript with Appendices A–C.
 - [`lean/`](lean/): Lean 4.37.0 library (`FractionalCliqueDecomp/`, `PalomarChallenge.lean`, `PalomarSolution.lean`, `Audit.lean`, `formalization.yaml`, `tools/`, `verify_all.sh`).
-- [`verify/verify_clique_decomp.py`](verify/verify_clique_decomp.py) and [`certs/`](certs/): Pure-stdlib 8-gate exact verifier and stored solver-free certificates.
+- [`verify/verify_clique_decomp.py`](verify/verify_clique_decomp.py) and [`certs/`](certs/): Pure-stdlib 8-suite exact verifier and stored solver-free certificates.
 - [`verify_all.sh`](verify_all.sh), [`.github/workflows/verify.yml`](.github/workflows/verify.yml), [`CITATION.cff`](CITATION.cff), [`LICENSE`](LICENSE), and [`paper/LICENSE.md`](paper/LICENSE.md).
 
 ## Version History
 
 - **`v1.0.0` (December 30, 2026):** Initial release.
 
+## Program Context
+
+Coupled vertex-and-edge reweighting for graph fractional clique thresholds $\delta_{K_r}^*$ ($r \ge 4$) handles the ordinary-graph regime of **Program IV (Absorbers, Fractional Decompositions & Hypergraph Factors)** ([`program-design-thresholds`](https://github.com/jameskurz-personal?tab=repositories&q=topic:program-design-thresholds)).
+
+Its Lean-formalized coupled step-transfer theorem (Theorem 3.3) is invoked directly in Lemma 9.1 of [`pair-correlation-realizability-high-dimension`](https://github.com/jameskurz-personal/pair-correlation-realizability-high-dimension) to close Remark 3.5 unconditionally at $c_1 \approx 0.4657703$ and prove a uniform all-dimension realizability bound for continuum pair correlations. Within Program IV, the hypergraph, partite, and absorber sides are covered in [`hypergraph-fractional-clique-decompositions`](https://github.com/jameskurz-personal/hypergraph-fractional-clique-decompositions), [`fractional-clique-threshold-hypergraphs`](https://github.com/jameskurz-personal/fractional-clique-threshold-hypergraphs), [`hypergraph-hajnal-szemeredi-reductions`](https://github.com/jameskurz-personal/hypergraph-hajnal-szemeredi-reductions), [`pair-marginal-extension-partite-cliques`](https://github.com/jameskurz-personal/pair-marginal-extension-partite-cliques), [`clique-absorber-density`](https://github.com/jameskurz-personal/clique-absorber-density), [`absorber-density-barriers`](https://github.com/jameskurz-personal/absorber-density-barriers), and [`random-hypergraph-decompositions`](https://github.com/jameskurz-personal/random-hypergraph-decompositions). All six research programs are indexed at [`jameskurz-personal`](https://github.com/jameskurz-personal/jameskurz-personal).
+
 ## About and Disclosure
 
 This manuscript, its Lean 4.37.0 formalization, and its verification suite were developed with extensive AI assistance under the direction of James Kurz. The author has not verified every line of every proof or certificate table by hand, and the manuscript has not yet undergone external peer review. Comments and corrections are welcome at `james.kurz@gmail.com`. Code, Lean files, and certificates are released under the MIT License ([`LICENSE`](LICENSE)); the manuscript, figures, and documentation are released under CC BY 4.0 ([`paper/LICENSE.md`](paper/LICENSE.md)).
+
+- Archival record: [Zenodo Concept DOI 10.5281/zenodo.25776702](https://doi.org/10.5281/zenodo.25776702).
