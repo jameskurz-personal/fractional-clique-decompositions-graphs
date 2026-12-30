@@ -93,7 +93,7 @@ sources:
     id: "fractional-clique-decompositions-preprint"
     type: paper
     location: "Preprint by James Kurz (ORCID 0009-0005-1784-7675, independent researcher); companion Lean 4.37.0 formalization in lean/"
-    relationship: partial_formalization
+    relationship: formalizes
     author_endorsement: participated
     note: >-
       Preprint by James Kurz (ORCID 0009-0005-1784-7675, independent
